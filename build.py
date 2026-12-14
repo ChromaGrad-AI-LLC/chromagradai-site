@@ -65,11 +65,7 @@ def phone(tip):
 
 
 def home(t):
-    return f"""<section class="hero band-greige"><div class="hero-art"><h1>{t['hero']}</h1></div></section>
-<section class="split band-greige">
-  <div class="art art-warm" aria-hidden="true"></div>
-  <div class="copy"><h2 class="display">{t['lead_h']}</h2><p>{t['lead_p']}</p><a class="btn" href="{t['lead_btn'][1]}">{t['lead_btn'][0]}</a></div>
-</section>
+    return f"""<h1 class="visually-hidden">ChromaGrad AI</h1>
 <section class="split band-white">
   <div class="copy"><h2 class="h2">{t['prod_h']}</h2><p>{t['prod_p']}</p><a class="btn" href="{t['prod_btn'][1]}">{t['prod_btn'][0]}</a></div>
   {phone(t['tip'])}
@@ -182,8 +178,8 @@ def legal(key, switch):
 
 def build():
     pages = {
-        "index": ("ja", "ChromaGrad AI — 動画の企画・撮影・編集を AI で", "ChromaGrad AI は、動画の企画・撮影・編集を AI で支えるソフトウェアをつくる会社です。最初のプロダクトは、iPhone・iPad 用アプリ「撮影アシスト」です。", home(HOME_JA), "english"),
-        "english": ("en", "AI for planning, shooting, and editing video — ChromaGrad AI", "ChromaGrad AI builds software that helps anyone plan, shoot, and edit video with AI. Our first product is Shoot Assist, an app for iPhone and iPad.", home(HOME_EN), ""),
+        "index": ("ja", "ChromaGrad AI", "ChromaGrad AI のアプリ：撮影アシスト（動画の企画・撮影・編集）と PayFully（割り勘）。", home(HOME_JA), "english"),
+        "english": ("en", "ChromaGrad AI", "Apps by ChromaGrad AI: Shoot Assist (plan, shoot and edit video) and PayFully (split bills).", home(HOME_EN), ""),
         "about": ("ja", "会社概要 — ChromaGrad AI", "ChromaGrad AI, LLC の会社概要です。米国ロサンゼルスを拠点に、動画の企画・撮影・編集を AI で支える iPhone・iPad 用アプリ「撮影アシスト」を開発しています。",
                   about("会社概要", "ChromaGrad AI は、動画の企画・撮影・編集を AI で支えるソフトウェアをつくる会社です。米国カリフォルニア州ロサンゼルスを拠点に、iPhone・iPad 用アプリ「撮影アシスト」を開発しています。",
                         [("会社名", "ChromaGrad AI, LLC"), ("所在地", ADDR), ("代表者", "宮地 綸（Member）"), ("事業内容", "動画制作アプリ「撮影アシスト」と割り勘アプリ「PayFully」の開発と運営"), ("お問い合わせ", MAILTO)]), "about-en"),
