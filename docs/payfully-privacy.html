@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayFully プライバシーポリシー — ChromaGrad AI</title>
+<meta name="description" content="PayFully プライバシーポリシー">
+<link rel="canonical" href="https://chromagradai.com/payfully-privacy">
+<link rel="alternate" hreflang="ja" href="https://chromagradai.com/payfully-privacy">
+<link rel="alternate" hreflang="en" href="https://chromagradai.com/payfully-privacy-en">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PayFully プライバシーポリシー — ChromaGrad AI">
+<meta property="og:description" content="PayFully プライバシーポリシー">
+<meta property="og:url" content="https://chromagradai.com/payfully-privacy">
+<meta property="og:locale" content="ja_JP">
+<meta name="theme-color" content="#e0e0db">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">本文へ移動</a>
+<header class="site-header band-greige">
+  <a class="logo" href="./">ChromaGrad AI</a>
+  <nav class="lang" aria-label="Language"><a href="./" lang="ja" aria-current="true">日本語</a><a href="english" lang="en">English</a></nav>
+</header>
+<main id="main">
+<section class="legal band-white"><article class="doc">
+<h1>PayFully プライバシーポリシー</h1>
+<p class="lang-switch"><a href="payfully-privacy-en" lang="en">English version</a></p>
+<p class="meta">制定日・最終改定日：2026年12月13日</p>
+
+<p>ChromaGrad AI, LLC（以下「当社」）は、アプリ「PayFully」とそのウェブページ（以下「本サービス」）で扱う利用者の情報を、個人情報の保護に関する法律（個人情報保護法）その他の法令に従って、次のとおり取り扱います。</p>
+
+<h2>1. 基本の考え方</h2>
+<ul>
+<li>会員登録はありません。メールアドレスや本名を求めることはありません。</li>
+<li>音声での入力は端末の中だけで処理し、録音を当社に送りません。</li>
+<li>当社は送金・決済を行わず、銀行口座やカードの情報を受け取りません。</li>
+<li>広告のための追跡（トラッキング）はしていません。広告や分析の外部SDKは組み込んでいません。利用者の情報を売ることはありません。</li>
+</ul>
+
+<h2>2. 取得する情報と使い道</h2>
+<div class="table-wrap"><table>
+<tr><th>情報</th><th>どこで扱うか</th><th>使い道（利用目的）</th></tr>
+<tr><td>名前（みんなに見える名前）、受け取り用の情報（PayPayのMyコードのリンク・PayPay ID・電話番号、Cash App・Venmo・PayPalなどのID）</td><td>端末に保存。グループに参加すると当社サーバーに送られ、そのグループのメンバーに表示</td><td>グループのメンバーに、だれにどう払えばよいかを表示するため</td></tr>
+<tr><td>グループの名前、メンバーの名前、支払いの名目・金額・だれが払ったか・だれが参加したか、レシートの品目、精算の状況</td><td>当社サーバー（Cloudflare）</td><td>割り勘の計算と、メンバーの間での共有のため</td></tr>
+<tr><td>レシートの画像</td><td>端末で読み取り、あわせて当社サーバーに送り、Cloudflare Workers AI のAIモデルで読み取り。<strong>保存しません</strong></td><td>品目と金額を読み取るため</td></tr>
+<tr><td>音声</td><td>端末の中だけ（Whisper と言語モデルを端末で動かす）</td><td>話した内容からグループと支払いを作るため</td></tr>
+<tr><td>近くの端末との通信（Bluetooth・Wi‑Fi・UWB）</td><td>端末どうしで直接。当社は位置情報を取得しません</td><td>近くの友達をグループに招待するため</td></tr>
+<tr><td>入金通知の文（ショートカットで渡した場合だけ）</td><td>端末の中だけ</td><td>払ってくれた人を受け取り済みにするため</td></tr>
+<tr><td>ポイントのウォレットID（端末が作るランダムな文字列。サーバーはそのハッシュだけ持つ）、ポイントの履歴、交換の記録、発行したギフト券のURL・コード</td><td>当社サーバー</td><td>ポイントの付与・交換、不正の防止のため</td></tr>
+<tr><td>不具合の情報（機種、OSとアプリの版、メモリ量、処理のどこで止まったか）。声や入力の内容は含みません</td><td>当社サーバー</td><td>不具合の原因を調べて直すため</td></tr>
+<tr><td>通信の記録（IPアドレス、日時、アクセス先など）</td><td>当社サーバー（Cloudflare）</td><td>サービスの提供、安全の確保、不正の防止のため</td></tr>
+</table></div>
+<p>カメラ・マイク・ローカルネットワーク・近くの端末の権限は、利用者が許可したときだけ、上の目的のために使います。権限は iPhone の「設定」でいつでも取り消せます。</p>
+
+<h2>3. グループのリンクについて</h2>
+<p>グループのページは、リンクやQRコードを知っている人ならだれでも見られます。グループに入れた名前や受け取り用の情報は、そのリンクを持つ人に表示されます。リンクは信頼できる相手にだけ共有してください。</p>
+
+<h2>4. 保存期間</h2>
+<ul>
+<li>グループのデータ：最後に書き込まれてから30日で自動で消えます。</li>
+<li>近くの端末の招待に使う中継の記録：6時間で消えます。</li>
+<li>レシートの画像：読み取りが終わったら保存しません。</li>
+<li>ポイントの記録：ポイントの提供、不正の防止、会計と法令上の記録のために必要な間だけ保存し、削除の求めがあれば、法令で残す必要があるものを除いて消します。</li>
+<li>不具合の情報：不具合の調査に必要な間だけ保存します。</li>
+</ul>
+
+<h2>5. 外部への提供・送信</h2>
+<p>当社は、次の場合を除き、利用者の個人データを第三者に提供しません：利用者の同意がある場合、法令に基づく場合、人の生命・身体・財産の保護に必要で同意を得ることが難しい場合など、法令で認められる場合。</p>
+<ul>
+<li><strong>グループのメンバー</strong>：利用者がグループに参加すると、名前と受け取り用の情報がそのメンバーに表示されます。</li>
+<li><strong>Cloudflare, Inc.（米国）</strong>：当社サーバーとAI（Workers AI）の運営を委託しています。グループのデータ、レシートの画像、ポイントの記録、通信の記録を扱います。Cloudflare はお客様のデータをAIの学習に使わないとしています。</li>
+<li><strong>アンケート会社（CPX Research、TapResearch、inBrain など、アプリに表示される会社）</strong>：利用者がアンケートを開いたとき、そのアンケート会社にポイントのウォレットID（ランダムな文字列で、名前や連絡先は含みません）を送り、アンケートの完了の通知を受け取ります。アンケートの画面で利用者が答えた内容などは、そのアンケート会社が自社のプライバシーポリシーに従って扱います。利用者はアンケートを開くことで、この送信に同意したものとします。</li>
+<li><strong>ギフト券の発行会社（Giftronaut、Tango、Tremendous、Reloadly のいずれか）</strong>：ギフト券の発行を頼みます。利用者の名前や連絡先は送りません。</li>
+<li><strong>PayPay・Cash App・Venmo・PayPal・LINE など</strong>：利用者がボタンを押したとき、そのアプリやページを開きます（金額や相手のIDがリンクに入ることがあります）。開いた先では、それぞれのサービスのプライバシーポリシーが適用されます。</li>
+<li><strong>為替レート（frankfurter.dev）</strong>：外貨の換算のために為替レートを取得します。利用者の情報は送りません（通信のためIPアドレスは相手に届きます）。</li>
+</ul>
+<p>電気通信事業法の外部送信規律に関連して：本アプリは、広告・分析などの目的で利用者の端末から第三者に情報を自動で送るプログラム（SDK）を組み込んでいません。上の一覧以外に利用者の情報を外部に送ることはありません。</p>
+
+<h2>6. 外国での取り扱い</h2>
+<p>当社は米国カリフォルニア州の会社で、利用者の情報は米国、および Cloudflare が設備を置く国・地域で扱われます。アンケート会社とギフト券の発行会社は、米国・ドイツ・韓国などにある会社です。米国には日本の個人情報保護法と同じ水準の包括的な連邦の個人情報保護法はなく、州法（カリフォルニア州消費者プライバシー法など）や分野ごとの法律があります。各国の制度は<a href="https://www.ppc.go.jp/personalinfo/legal/kaiseihogohou/#gaikoku" rel="noopener">個人情報保護委員会のページ</a>で確認できます。当社と委託先は、下の安全管理措置により日本の法令と同じ水準の保護を行います。</p>
+
+<h2>7. 安全管理措置</h2>
+<ul>
+<li>取扱いのルールを決め、責任者を置いています。</li>
+<li>通信は暗号化（HTTPS）し、サーバーのデータにアクセスできる人と鍵を限っています。</li>
+<li>ポイントのウォレットは、端末が作った合言葉のハッシュだけをサーバーに置き、合言葉そのものは持ちません。</li>
+<li>必要のない情報は取得せず、保存期間を過ぎたデータは消します。</li>
+<li>外国の制度を把握したうえで、委託先を選んでいます。</li>
+</ul>
+
+<h2>8. 開示・訂正・削除などの求め</h2>
+<p>利用者は、個人情報保護法に基づいて、当社が持つ利用者の個人データの開示（第三者提供の記録を含みます）、訂正・追加・削除、利用の停止・消去、第三者への提供の停止を求めることができます。下のお問い合わせ先にメールでご連絡ください。ご本人であることを確認したうえで、法令に従って遅滞なく対応します（手数料はいただきません）。会員登録がないため、ポイントの記録などは、交換の日時や金額などでご本人の確認をさせていただきます。</p>
+<p>グループのデータは、グループの画面から支払いやメンバーを削除でき、30日で自動で消えます。端末内のデータは、アプリを削除すると消えます。</p>
+
+<h2>9. 子どもの情報</h2>
+<p>本サービスは13歳未満の子どもを対象にしていません。13歳未満の子どもの情報を取得したことがわかった場合は削除します。</p>
+
+<h2>10. 変更</h2>
+<p>このポリシーを変更するときは、このページに変更後の内容と日付を載せ、大切な変更はアプリでもお知らせします。</p>
+
+<h2>11. お問い合わせ</h2>
+<p>ChromaGrad AI, LLC<br>
+個人情報の取扱いの窓口・苦情の受付：<a href="mailto:info@chromagradai.com">info@chromagradai.com</a><br>
+所在地：9344 National Blvd. Unit 14, Los Angeles, California 90034, United States<br>
+代表者：宮地 綸（Member）</p>
+</article></section>
+</main>
+<footer class="site-footer band-greige">
+  <div class="foot-top"><a class="foot-logo" href="./">ChromaGrad AI</a><a class="foot-mail" href="mailto:info@chromagradai.com">info@chromagradai.com</a></div>
+  <div class="foot-links">
+    <ul lang="ja"><li><a href="about">会社概要</a></li><li><a href="contact">お問い合わせ</a></li><li><a href="shoot-assist">撮影アシスト</a></li><li><a href="payfully">PayFully</a></li></ul>
+    <ul lang="en"><li><a href="about-en">About</a></li><li><a href="contact-en">Contact</a></li><li><a href="shoot-assist-en">Shoot Assist</a></li><li><a href="payfully-en">PayFully</a></li></ul>
+  </div>
+  <p class="copyright">© 2026 ChromaGrad AI, LLC</p>
+</footer>
+</body>
+</html>

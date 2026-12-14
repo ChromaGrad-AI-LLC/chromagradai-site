@@ -14,8 +14,8 @@ MAIL = "info@chromagradai.com"
 FOOTER = f"""<footer class="site-footer band-greige">
   <div class="foot-top"><a class="foot-logo" href="./">ChromaGrad AI</a><a class="foot-mail" href="mailto:{MAIL}">{MAIL}</a></div>
   <div class="foot-links">
-    <ul lang="ja"><li><a href="about">会社概要</a></li><li><a href="contact">お問い合わせ</a></li><li><a href="privacy">プライバシーポリシー</a></li><li><a href="terms">利用規約</a></li></ul>
-    <ul lang="en"><li><a href="about-en">About</a></li><li><a href="contact-en">Contact</a></li><li><a href="privacy-en">Privacy Policy</a></li><li><a href="terms-en">Terms of Service</a></li></ul>
+    <ul lang="ja"><li><a href="about">会社概要</a></li><li><a href="contact">お問い合わせ</a></li><li><a href="shoot-assist">撮影アシスト</a></li><li><a href="payfully">PayFully</a></li></ul>
+    <ul lang="en"><li><a href="about-en">About</a></li><li><a href="contact-en">Contact</a></li><li><a href="shoot-assist-en">Shoot Assist</a></li><li><a href="payfully-en">PayFully</a></li></ul>
   </div>
   <p class="copyright">© 2026 ChromaGrad AI, LLC</p>
 </footer>"""
@@ -65,9 +65,6 @@ def phone(tip):
 
 
 def home(t):
-    promises = "\n".join(
-        f'<details{" open" if i == 0 else ""}><summary>{h}</summary><p>{p}</p></details>' for i, (h, p) in enumerate(t["promises"])
-    )
     return f"""<section class="hero band-greige"><div class="hero-art"><h1>{t['hero']}</h1></div></section>
 <section class="split band-greige">
   <div class="art art-warm" aria-hidden="true"></div>
@@ -77,12 +74,30 @@ def home(t):
   <div class="copy"><h2 class="h2">{t['prod_h']}</h2><p>{t['prod_p']}</p><a class="btn" href="{t['prod_btn'][1]}">{t['prod_btn'][0]}</a></div>
   {phone(t['tip'])}
 </section>
+<section class="split band-greige">
+  <div class="art art-mist" aria-hidden="true"></div>
+  <div class="copy"><h2 class="h2">{t['pf_h']}</h2><p>{t['pf_p']}</p><a class="btn" href="{t['pf_btn'][1]}">{t['pf_btn'][0]}</a></div>
+</section>"""
+
+
+def product(t, legal, sa):
+    """商品ごとのページ。sa=True は撮影アシスト（スマホの絵と約束つき）"""
+    promises = "\n".join(f'<details{" open" if i == 0 else ""}><summary>{h}</summary><p>{p}</p></details>' for i, (h, p) in enumerate(t["promises"])) if sa else ""
+    art = phone(t["tip"]) if sa else '<div class="art art-mist art-tall" aria-hidden="true"></div>'
+    links = "".join(f'<a class="btn{" btn-outline" if i else ""}" href="{h}">{l}</a> ' for i, (l, h) in enumerate(legal))
+    out = f"""<section class="split band-greige">
+  <div class="copy"><h1>{t['name']}</h1><p>{t['about']}</p>{links}</div>
+  {art}
+</section>"""
+    if sa:
+        out += f"""
 <section class="split band-white">
-  <div class="copy"><h2 class="h2">{t['prom_h']}</h2><p>{t['prom_p']}</p><a class="btn btn-outline" href="{t['prom_btn'][1]}">{t['prom_btn'][0]}</a></div>
+  <div class="copy"><h2 class="h2">{t['prom_h']}</h2><p>{t['prom_p']}</p></div>
   <div class="accordion">
 {promises}
   </div>
 </section>"""
+    return out
 
 
 HOME_JA = dict(
@@ -90,9 +105,12 @@ HOME_JA = dict(
     lead_h="プロの技を、<br>スマホ1台に。",
     lead_p="ChromaGrad AI は、動画の企画・撮影・編集を AI で支えるソフトウェアをつくる会社です。伝わる動画には、企画、撮影、編集のそれぞれに経験と時間がかかります。私たちはそのノウハウを AI に込めて、だれでもスマホ1台で伝わる映像をつくれるようにします。",
     lead_btn=("会社概要を見る", "about"),
-    prod_h="最初のプロダクト<br>「撮影アシスト」",
+    prod_h="撮影アシスト",
     prod_p="企画とカット割りの相談、撮影中の案内、編集とテロップ付けまでを手伝う iPhone・iPad 用のアプリです。お客様の動画を AI の学習に使うことはなく、作った動画の権利はお客様に残ります。App Store で近日公開予定です。",
-    prod_btn=("お問い合わせ", "contact"),
+    prod_btn=("詳しく見る", "shoot-assist"),
+    pf_h="割り勘アプリ<br>「PayFully」",
+    pf_p="旅行や飲み会の立て替えを記録して、だれがだれにいくら払えばいいかを出す iPhone 用のアプリです。レシートを撮るか、話すだけで記録できます。当社がお金を預かることはなく、支払いは PayPay などのいつものアプリで行います。App Store で近日公開予定です。",
+    pf_btn=("詳しく見る", "payfully"),
     tip="もう一歩さがると、全身が入ります",
     prom_h="私たちの約束",
     prom_p="お客様の動画には、ご本人や一緒に写る人の大切な情報が含まれます。だからこそ私たちは、動画の扱い方をはっきり決めて、公開しています。",
@@ -108,9 +126,12 @@ HOME_EN = dict(
     lead_h="Pro skills,<br>in your pocket.",
     lead_p="ChromaGrad AI builds software that uses AI to help people plan, shoot, and edit video. A video that truly connects takes experience and time at every stage, from planning to shooting to editing. We’re building that know-how into AI, so anyone can make compelling video with nothing more than a smartphone.",
     lead_btn=("About us", "about-en"),
-    prod_h="Our first product:<br>Shoot Assist",
+    prod_h="Shoot Assist",
     prod_p="Shoot Assist is an app for iPhone and iPad that supports you from start to finish: it helps you plan your video and shot list, guides you while you film, and handles editing and captions. We never use your videos to train AI, and you keep all rights to what you create. Coming soon to the App Store.",
-    prod_btn=("Contact us", "contact-en"),
+    prod_btn=("Learn more", "shoot-assist-en"),
+    pf_h="PayFully,<br>the bill-splitting app",
+    pf_p="PayFully is an iPhone app that records shared expenses on trips and nights out and works out who owes whom. Snap a receipt or just say what you paid. We never hold your money: you pay friends with the apps you already use. Coming soon to the App Store.",
+    pf_btn=("Learn more", "payfully-en"),
     tip="Take one step back to fit your whole body in the frame",
     prom_h="Our commitments",
     prom_p="Your videos hold personal information about you and the people who appear in them. That’s why we’ve set clear rules for how we handle them, and we make those rules public.",
@@ -165,23 +186,37 @@ def build():
         "english": ("en", "AI for planning, shooting, and editing video — ChromaGrad AI", "ChromaGrad AI builds software that helps anyone plan, shoot, and edit video with AI. Our first product is Shoot Assist, an app for iPhone and iPad.", home(HOME_EN), ""),
         "about": ("ja", "会社概要 — ChromaGrad AI", "ChromaGrad AI, LLC の会社概要です。米国ロサンゼルスを拠点に、動画の企画・撮影・編集を AI で支える iPhone・iPad 用アプリ「撮影アシスト」を開発しています。",
                   about("会社概要", "ChromaGrad AI は、動画の企画・撮影・編集を AI で支えるソフトウェアをつくる会社です。米国カリフォルニア州ロサンゼルスを拠点に、iPhone・iPad 用アプリ「撮影アシスト」を開発しています。",
-                        [("会社名", "ChromaGrad AI, LLC"), ("所在地", ADDR), ("代表者", "宮地 綸（Member）"), ("事業内容", "AI を使った動画制作アプリ「撮影アシスト」の開発と運営"), ("お問い合わせ", MAILTO)]), "about-en"),
+                        [("会社名", "ChromaGrad AI, LLC"), ("所在地", ADDR), ("代表者", "宮地 綸（Member）"), ("事業内容", "動画制作アプリ「撮影アシスト」と割り勘アプリ「PayFully」の開発と運営"), ("お問い合わせ", MAILTO)]), "about-en"),
         "about-en": ("en", "About us — ChromaGrad AI", "About ChromaGrad AI, LLC. Based in Los Angeles, we build Shoot Assist, an iPhone and iPad app that uses AI to help people plan, shoot, and edit video.",
                      about("About us", "ChromaGrad AI builds software that uses AI to help people plan, shoot, and edit video. Based in Los Angeles, California, we’re developing Shoot Assist, an app for iPhone and iPad.",
-                           [("Company", "ChromaGrad AI, LLC"), ("Address", ADDR), ("Representative", "Tsukasa Miyaji (Member)"), ("Business", "Development and operation of Shoot Assist, an AI-powered video creation app"), ("Contact", MAILTO)]), "about"),
-        "contact": ("ja", "お問い合わせ — ChromaGrad AI", "撮影アシストについてのご質問や、取材・協業のご相談は、こちらのメールアドレスへお寄せください。",
-                    contact("お問い合わせ", "撮影アシストについてのご質問や、取材・協業のご相談は、メールでお気軽にお寄せください。", "メールを送る"), "contact-en"),
-        "contact-en": ("en", "Contact us — ChromaGrad AI", "Questions about Shoot Assist, press inquiries, or partnership ideas? Get in touch with ChromaGrad AI by email.",
-                       contact("Contact us", "Have a question about Shoot Assist, or want to talk about press or partnerships? Email us anytime.", "Email us"), "contact"),
+                           [("Company", "ChromaGrad AI, LLC"), ("Address", ADDR), ("Representative", "Tsukasa Miyaji (Member)"), ("Business", "Development and operation of Shoot Assist, a video creation app, and PayFully, a bill-splitting app"), ("Contact", MAILTO)]), "about"),
+        "contact": ("ja", "お問い合わせ — ChromaGrad AI", "撮影アシストや PayFully についてのご質問や、取材・協業のご相談は、こちらのメールアドレスへお寄せください。",
+                    contact("お問い合わせ", "撮影アシストや PayFully についてのご質問や、取材・協業のご相談は、メールでお気軽にお寄せください。", "メールを送る"), "contact-en"),
+        "contact-en": ("en", "Contact us — ChromaGrad AI", "Questions about Shoot Assist or PayFully, press inquiries, or partnership ideas? Get in touch with ChromaGrad AI by email.",
+                       contact("Contact us", "Have a question about Shoot Assist or PayFully, or want to talk about press or partnerships? Email us anytime.", "Email us"), "contact"),
     }
+    pages["shoot-assist"] = ("ja", "撮影アシスト — ChromaGrad AI", "撮影アシストは、動画の企画・撮影・編集を AI で手伝う iPhone・iPad 用アプリです。",
+        product(dict(HOME_JA, name="撮影アシスト", about=HOME_JA["prod_p"]), [("プライバシーポリシー", "privacy"), ("利用規約", "terms")], True), "shoot-assist-en")
+    pages["shoot-assist-en"] = ("en", "Shoot Assist — ChromaGrad AI", "Shoot Assist is an iPhone and iPad app that helps you plan, shoot, and edit video with AI.",
+        product(dict(HOME_EN, name="Shoot Assist", about=HOME_EN["prod_p"]), [("Privacy Policy", "privacy-en"), ("Terms of Service", "terms-en")], True), "shoot-assist")
+    pages["payfully"] = ("ja", "PayFully — ChromaGrad AI", "PayFully は、立て替えを記録して、だれがだれにいくら払えばいいかを出す割り勘アプリです。",
+        product(dict(name="PayFully", about=HOME_JA["pf_p"]), [("プライバシーポリシー", "payfully-privacy"), ("利用規約", "payfully-terms")], False), "payfully-en")
+    pages["payfully-en"] = ("en", "PayFully — ChromaGrad AI", "PayFully is a bill-splitting app that records shared expenses and works out who owes whom.",
+        product(dict(name="PayFully", about=HOME_EN["pf_p"]), [("Privacy Policy", "payfully-privacy-en"), ("Terms of Use", "payfully-terms-en")], False), "payfully")
     for key, lang, alt, switch in [
         ("terms", "ja", "terms-en", '<a href="terms-en" lang="en">English version</a>'),
         ("privacy", "ja", "privacy-en", '<a href="privacy-en" lang="en">English version</a>'),
         ("terms-en", "en", "terms", '<a href="terms" lang="ja">日本語版</a>'),
         ("privacy-en", "en", "privacy", '<a href="privacy" lang="ja">日本語版</a>'),
+        # PayFully（割り勘アプリ）は撮影アシストと別のページ
+        ("payfully-terms", "ja", "payfully-terms-en", '<a href="payfully-terms-en" lang="en">English version</a>'),
+        ("payfully-privacy", "ja", "payfully-privacy-en", '<a href="payfully-privacy-en" lang="en">English version</a>'),
+        ("payfully-terms-en", "en", "payfully-terms", '<a href="payfully-terms" lang="ja">日本語版</a>'),
+        ("payfully-privacy-en", "en", "payfully-privacy", '<a href="payfully-privacy" lang="ja">日本語版</a>'),
     ]:
         title, body = legal(key, switch)
-        short = {"terms": "利用規約", "privacy": "プライバシーポリシー", "terms-en": "Terms of Service", "privacy-en": "Privacy Policy"}[key]
+        short = {"terms": "撮影アシスト 利用規約", "privacy": "撮影アシスト プライバシーポリシー", "terms-en": "Shoot Assist Terms of Service", "privacy-en": "Shoot Assist Privacy Policy",
+                 "payfully-terms": "PayFully 利用規約", "payfully-privacy": "PayFully プライバシーポリシー", "payfully-terms-en": "PayFully Terms of Use", "payfully-privacy-en": "PayFully Privacy Policy"}[key]
         pages[key] = (lang, f"{short} — ChromaGrad AI", re.sub("<[^>]+>", "", title), body, alt)
 
     for slug, (lang, title, desc, body, alt) in pages.items():
