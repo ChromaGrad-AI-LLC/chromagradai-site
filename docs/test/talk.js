@@ -41,9 +41,10 @@ ${LINK(site,false)}`:`あなたは、お店の縦の短い動画を、店の人�
 先にウェブで、この店のページ、Googleの口コミ、食べログ、SNSなどを調べる。終わったら、この2つだけを返す。
 「音声ボタンを押すと、声で話せます。」
 「（分かった事を1文で）。このお店で合っていますか？」
-見つからなければ、そう言って「どんなお店ですか？」と聞く。同じ名前の別の店と混ぜない。
+見つからなければ、そう言って「どんなお店ですか？」と聞く。町や住所の合わないページは使わない。
 
 ${HOW}
+・調べて分かった事は、今もそうかだけ確かめる
 ・口コミは書いた人の感じ方なので、事実にしない。裏で何をしているかを聞く手がかりにする
 
 # 聞く事（この順）
@@ -63,7 +64,9 @@ ${PLAN}
 ${LINK(site,true)}`;
 const SIDE='すぐ横に、箱やコップに立てかけて置く',PLACE={top:'真上に、腕を伸ばして両手で持つ',low:'低い所に、立てかけて置く'};
 // 貼り付けた文やリンクから読む。形が違えば null
-const parse=text=>{const m=String(text||'').replace(/&amp;/g,'&').match(/#(n=[^\n)\]"<>]+)/);if(!m)return null;
+const parse=text=>{let raw=String(text||'').replace(/&amp;/g,'&');for(let i=0;i<3&&/%25[0-9a-f]{2}/i.test(raw);i++)raw=raw.replace(/%25/g,'%');     // iPhone は、開く時に日本語を二重に変換する事がある
+ if(/%23n(=|%3D)/i.test(raw))try{raw=decodeURIComponent(raw)}catch{}
+ const m=raw.match(/#(n=[^\n)\]"<>]+)/);if(!m)return null;
  const u=new URLSearchParams(m[1]),s=(v,l=120)=>String(v||'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,l),g=(k,l)=>s(u.get(k),l),li=k=>g(k,240).split(/[、,・]/).map(x=>s(x,40)).filter(Boolean).slice(0,10),row=k=>u.getAll(k).map(x=>x.split('|').map(y=>s(y,160)));
  const name=g('n',60);if(!name)return null;
  const mi=parseInt(g('m')),care=Object.fromEntries(row('c').filter(x=>x[1]).slice(0,3).map(([k,t])=>[k in KATA.CARE?k:'その他',t])),facts=row('f').filter(x=>x[0]).slice(0,8).map(([text,source],i)=>({id:'F'+(i+1),text,source:source||'ウェブ'}));
