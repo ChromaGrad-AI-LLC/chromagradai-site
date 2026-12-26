@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#FAFAF9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="撮影アシスト">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<title>撮影アシスト</title>
+<style>
+:root{--ground:#FAFAF9;--ink:#0A0A0A;--sub:#5C5C58;--muted:#6B6B66;--line:#E6E4DF;--line2:#D6D3CB;--well:#EEEDE9;--lime:#C8F03C;--lime-ink:#3F5200;--rec:#E5372B;--night:#141414;
+--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",sans-serif;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:var(--ground);color:var(--ink);font:400 16px/1.6 var(--font);-webkit-font-smoothing:antialiased;word-break:auto-phrase;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #7FA300;outline-offset:2px}
+main:focus{outline:none}
+h1,h2,h3,p{margin:0}
+h1{font-size:26px;line-height:1.38;font-weight:700;text-wrap:balance}
+h2{font-size:19px;line-height:1.45;font-weight:700}
+#top{position:sticky;top:0;z-index:5;background:rgba(250,250,249,.95);padding-top:env(safe-area-inset-top)}
+#top>div{max-width:600px;margin:0 auto;padding:0 16px;height:56px;display:flex;align-items:center;gap:12px}
+#top b{font-size:17px}
+#top button.ic{border:0;background:none;min-width:44px;height:44px;margin:0 -10px;font-weight:600;font-size:15px;color:var(--sub);padding:0 10px;flex:none}
+.meter{flex:1;height:5px;border-radius:9px;background:var(--line2);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ink);border-radius:9px;transition:width .25s}
+.flow{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.flow button{border:0;background:var(--well);border-radius:8px;height:36px;font-size:14px;font-weight:600;color:var(--muted)}
+.flow button.now{background:var(--ink);color:#fff}
+.flow button.ok{background:var(--lime);color:var(--ink)}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#nav>div{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+#nav button{border:0;background:none;height:58px;font-size:13px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#nav button[aria-current]{color:var(--ink)}
+#nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:600px;margin:0 auto;padding:18px 16px 130px;display:flex;flex-direction:column;gap:18px}
+.lead{color:var(--sub)}
+small{font-size:13px;color:var(--muted)}
+.primary{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-size:17px;font-weight:600;padding:8px 16px;text-decoration:none}
+.primary.lime{background:var(--lime);color:var(--ink)}
+.primary:disabled{opacity:.4;cursor:default}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:4;background:linear-gradient(rgba(250,250,249,0),var(--ground) 26%);padding:26px 16px max(16px,env(safe-area-inset-bottom))}
+.foot>div{max-width:568px;margin:0 auto;display:flex;gap:10px}
+.ghost{min-height:48px;border:1px solid var(--line2);border-radius:10px;background:#fff;font-weight:600;font-size:15px;padding:6px 16px;display:inline-flex;align-items:center;justify-content:center}
+.text{border:0;background:none;min-height:44px;padding:0 4px;font-weight:600;font-size:15px;color:var(--sub);text-decoration:underline;text-underline-offset:4px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>.grow{flex:1 1 180px;min-width:0}
+.col{display:flex;flex-direction:column;gap:10px}
+input[type=text],input[type=password],textarea{width:100%;border:1.5px solid var(--line2);border-radius:12px;background:#fff;padding:14px;font-size:17px}
+textarea{min-height:88px;resize:vertical;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:46px;padding:8px 15px;border-radius:12px;background:#fff;border:1.5px solid var(--line2);font-size:15px;font-weight:500;text-align:left}
+.chip[aria-pressed=true]{background:rgba(200,240,60,.45);border-color:var(--ink);font-weight:600}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.ask{background:#FFF4E5;border-radius:12px;padding:12px 14px;font-weight:600;font-size:15px;color:#6A3B00}
+.fact{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+.fact:first-child{border-top:0}
+.fact.off span{text-decoration:line-through;color:var(--muted)}
+.tog{min-width:76px;min-height:44px;border-radius:99px;border:1.5px solid var(--line2);background:#fff;font-size:14px;font-weight:600}
+.tog[aria-pressed=true]{background:var(--lime);border-color:var(--lime)}
+.src{display:flex;flex-direction:column;font-size:13px}
+.src a{color:var(--sub);min-height:34px;display:flex;align-items:center}
+.toast{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:50;background:var(--ink);color:#fff;border-radius:12px;padding:12px 18px;font-size:15px;width:max-content;max-width:calc(100% - 32px)}
+.wait{min-height:62vh;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.wait .phone svg{animation:sway 2.4s ease-in-out infinite alternate}
+@keyframes sway{from{transform:translateX(-8px)}to{transform:translateX(8px)}}
+.phone{position:relative;aspect-ratio:9/16;background:var(--night);color:#fff;border-radius:12px;overflow:hidden;flex:none;container-type:inline-size}
+.phone svg.line,.guide svg.line{position:absolute;inset:0;width:100%;height:100%}
+svg.line{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.phone video,.phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tp{position:absolute;left:6%;right:6%;top:15%;text-align:center;font-weight:800;font-size:8.2cqw;line-height:1.4;text-wrap:balance;text-shadow:0 0 6px #000,0 1px 3px #000,0 0 2px #000}
+.tp.s1 span{background:rgba(0,0,0,.78);padding:.12em .4em;border-radius:.2em;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-shadow:none}
+.tp.s2{color:#FFE14A}
+.segs{position:absolute;left:5%;right:5%;top:3%;display:flex;gap:3px;z-index:2}
+.segs i{flex:1;height:3px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden}
+.segs i b{display:block;height:100%;width:0;background:#fff}
+.hero{display:flex;gap:12px;overflow:hidden;margin:0 -16px;padding:0 16px}
+.hero .phone{width:31%}
+.new{background:var(--lime);border:0;border-radius:18px;padding:20px;text-align:left;width:100%;display:flex;align-items:center;gap:14px;font-weight:700;font-size:21px;line-height:1.35}
+.new small{display:block;font-weight:500;color:var(--lime-ink);font-size:14px;margin-top:4px}
+.new .phone{width:62px}
+.work{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:left;width:100%}
+.work b{display:block;line-height:1.45}
+.prog3{display:flex;gap:6px;margin-top:8px}
+.prog3 i{font-style:normal;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--well);color:var(--muted)}
+.prog3 i.ok{background:var(--lime);color:var(--ink)}
+.deck{position:relative;height:min(640px,calc(100dvh - 268px));min-height:510px;touch-action:none}
+.dcard{position:absolute;inset:0;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 6px 14px rgba(0,0,0,.08);padding:18px;display:flex;flex-direction:column;gap:11px;overflow:hidden;cursor:grab;user-select:none;-webkit-user-select:none}
+.dcard.under{transform:translateY(14px) scale(.95);opacity:.7;pointer-events:none}
+.dcard .head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:var(--muted)}
+.tag{font-size:13px;font-weight:700;padding:4px 11px;border-radius:99px;background:var(--lime);color:var(--ink);white-space:nowrap}
+.dcard h2{font-size:22px;line-height:1.35}
+.dcard .mid{display:grid;grid-template-columns:104px 1fr;gap:14px;min-height:0}
+dl{margin:0;display:flex;flex-direction:column;gap:9px}
+dt{font-size:12px;font-weight:700;color:var(--muted)}
+dd{margin:0;font-size:15px;line-height:1.5;font-weight:500}
+.cutline{background:var(--ground);border-radius:14px;padding:9px 12px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.cutline div{display:flex;gap:8px;align-items:center}
+.num{flex:none;width:22px;height:22px;border-radius:6px;background:var(--ink);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.cutline span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stamp{position:absolute;top:18px;left:50%;transform:translateX(-50%);padding:8px 16px;border-radius:99px;font-size:18px;font-weight:800;pointer-events:none;opacity:0;white-space:nowrap}
+.dbtn{display:flex;gap:10px}
+.dbtn .r{width:74px;min-height:56px;flex:none;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:600}
+.hint{text-align:center;font-size:13px;color:var(--muted)}
+.ev{border-left:3px solid var(--lime);padding:2px 0 2px 12px}
+.ev small{display:block}
+.two{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:start}
+.cut{display:grid;grid-template-columns:78px 1fr;gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.cut h3{font-size:16px;line-height:1.5}
+.cut p{font-size:14px;color:var(--sub)}
+.say{display:inline-block;font-weight:700;font-size:14px;background:var(--night);color:#fff;border-radius:6px;padding:3px 9px;margin-top:6px}
+.sw{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--line2);border-radius:12px;overflow:hidden;margin-top:10px;background:#fff}
+.sw button{border:0;background:none;min-height:46px;font-size:14px;font-weight:600;color:var(--sub);padding:4px}
+.sw button[aria-pressed=true]{background:var(--ink);color:#fff}
+.step{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600}
+.step button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line2);background:#fff;font-size:18px}
+.step output{min-width:54px;text-align:center}
+.warn{background:#FFF4E5;border-radius:12px;padding:10px 14px;font-size:14px;color:#6A3B00}
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 0;min-height:44px}
+.check input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#0A0A0A}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px}
+.lib button{border:0;background:none;padding:0;text-align:left;font-size:13px;line-height:1.45}
+.lib .phone{width:100%;margin-bottom:6px}
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{width:100%;max-width:600px;background:#fff;border-radius:20px 20px 0 0;padding:18px 16px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;max-height:82vh;overflow:auto}
+/* 撮る画面 */
+.cam{position:fixed;inset:0;background:#000;color:#fff;z-index:20;display:flex;flex-direction:column;align-items:center}
+.cam .ctop{width:100%;max-width:600px;padding:max(10px,env(safe-area-inset-top)) 14px 8px;display:flex;gap:12px;align-items:flex-start}
+.cam .ctop p{flex:1;font-weight:700;font-size:16px;line-height:1.45}
+.cam .ctop small{display:block;font-weight:400;color:#C9C9C4}
+.cam .ctop button{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:10px;min-height:44px;padding:0 14px;font-weight:600;flex:none;font-size:14px}
+.view{position:relative;flex:1;min-height:0;aspect-ratio:9/16;max-width:100%;overflow:hidden;background:#191919;border-radius:12px;container-type:inline-size}
+.view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.guide{position:absolute;inset:0;color:#fff;filter:drop-shadow(0 0 3px rgba(0,0,0,.8));opacity:.92}
+.count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:800;text-shadow:0 2px 18px #000;pointer-events:none}
+.pbar{position:absolute;left:0;bottom:0;height:7px;background:var(--rec);width:0}
+.arrow{position:absolute;left:50%;top:5%;transform:translateX(-50%);background:rgba(0,0,0,.65);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:700;white-space:nowrap}
+.arrow.bad{background:var(--rec)}
+.level{position:absolute;left:12%;right:12%;top:50%;height:3px;border-radius:9px;background:#fff;box-shadow:0 0 4px #000}
+.level.ok{background:var(--lime)}
+.strip{width:100%;max-width:600px;display:flex;gap:8px;overflow-x:auto;padding:10px 14px 0;scrollbar-width:none;justify-content:safe center}
+.strip button{position:relative;border:2px solid transparent;border-radius:9px;background:#222;color:#fff;width:40px;height:62px;padding:0;overflow:hidden;flex:none}
+.strip button[aria-current=true]{border-color:#fff}
+.strip svg.line{position:absolute;inset:0;width:100%;height:100%}
+.strip .dn{position:absolute;inset:0;background:rgba(200,240,60,.9);color:#0A0A0A;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.cbot{width:100%;max-width:600px;padding:10px 14px max(14px,env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:space-between;min-height:92px}
+.shutter{width:70px;height:70px;border-radius:50%;border:5px solid #fff;background:var(--rec);flex:none}
+.shutter.rec{border-radius:20px}
+.cbot .ghost{background:rgba(255,255,255,.16);border:0;color:#fff;min-width:86px;font-size:14px;cursor:pointer}
+.cbot .primary{width:auto;flex:1}
+@media(max-width:380px){.dcard .mid{grid-template-columns:88px 1fr}.dcard{padding:14px}h1{font-size:23px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<main id="app" tabindex="-1"></main>
+<nav id="nav" aria-label="メニュー"></nav>
+<div id="over"></div>
+<script>if(location.protocol==='http:'&&/chromagradai\.com$/.test(location.hostname))location.replace('https:'+location.href.slice(5))</script>
+<script src="kata.js"></script>
+<script>
+// ---- 道具 ----
+const $=s=>document.querySelector(s), esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// 本人だけ: Mac が出したリンク（#〇〇.trycloudflare.com）で開いて合言葉を入れると、その Mac の Claude につながる
+const HOSTED=/chromagradai\.com$/.test(location.hostname)||new URLSearchParams(location.search).has('web');
+const mac=(()=>{const h=location.hash.slice(1);let m={};try{m=JSON.parse(localStorage.planMac||'{}')}catch{}
+  if(/^[a-z0-9-]+\.trycloudflare\.com$/.test(h)){if(h!==m.host)m={host:h};history.replaceState(null,'',location.pathname+location.search);try{localStorage.planMac=JSON.stringify(m)}catch{}}return m})();   // 行き先が変わったら合言葉は消す（ほかの人が作ったリンクに渡さない）
+const LIVE=!HOSTED||!!mac.key,BASE=HOSTED&&mac.host?'https://'+mac.host:'';
+const KEY=HOSTED?mac.key||'':new URLSearchParams(location.search).get('k')||'';
+const toast=t=>{document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','alert');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),6000)};
+const hit=async(u,b,key=KEY)=>{let r;try{r=await fetch(u,{method:b?'POST':'GET',headers:{...(b&&{'Content-Type':'application/json'}),'X-Key':key},body:b&&JSON.stringify(b)})}catch{throw Object.assign(Error(HOSTED?'Mac につながりませんでした。Mac が起きていて、サーバーが動いているか見てください':'つながりませんでした。サーバーが動いているか見てください'),{net:true})}
+  const j=await r.json().catch(()=>({error:'返事が読めませんでした'}));if(!r.ok)throw Error(j.error||'うまくいきませんでした');return j};
+const api=async(p,b)=>{let j=await hit(BASE+'/api/'+p,b),miss=0;while(j.job){await sleep(1500);try{j=await hit(BASE+'/api/job?id='+j.job);miss=0}catch(e){if(!e.net||++miss>20)throw e}}return j};      // 途中で電波が切れても、30 秒ほどは待って取り直す
+
+// ---- 線の絵（90×160 の縦の画面の中に描く） ----
+const steam='<path d="M36 50q-5-7 0-14t0-14M50 50q-5-7 0-14t0-14"/>', bowlB='<path d="M11 78c0 26 14 38 34 38s34-12 34-38"/><path d="M33 116h24"/>';
+const ART={
+bowl:`<ellipse cx="45" cy="78" rx="34" ry="13"/>${bowlB}<ellipse cx="45" cy="78" rx="27" ry="9"/><circle cx="34" cy="77" r="5"/><path d="M45 74q12-3 18 4-8 6-18-4z"/>${steam}`,
+lift:`<ellipse cx="45" cy="98" rx="30" ry="10"/><path d="M15 98c0 22 12 32 30 32s30-10 30-32"/><path d="M78 32L44 58M82 40L46 62"/><path d="M38 60q-4 18 0 38M44 60q4 18 0 38M50 58q-3 20 1 40"/>`,
+plate:`<ellipse cx="45" cy="86" rx="37" ry="17"/><ellipse cx="45" cy="85" rx="27" ry="11"/><path d="M27 84q3-19 18-19t18 19"/><path d="M36 72l5 7M46 69l5 8"/>`,
+section:`<path d="M9 84a17 22 0 0 1 34 0 17 15 0 0 1-34 0zM47 84a17 22 0 0 1 34 0 17 15 0 0 1-34 0z"/><circle cx="26" cy="85" r="8"/><circle cx="64" cy="85" r="8"/><path d="M45 40v88" stroke-dasharray="3 5"/>`,
+cup:`<ellipse cx="42" cy="70" rx="22" ry="7"/><path d="M20 70c0 22 8 32 22 32s22-10 22-32M63 76c14-3 14 16-2 16"/><ellipse cx="42" cy="106" rx="32" ry="8"/>${steam}`,
+glass:`<path d="M26 48l5 66h28l5-66z"/><path d="M28 66q17 7 34 0"/><path d="M52 60L62 30"/><rect x="36" y="74" width="10" height="10" transform="rotate(12 41 79)"/>`,
+bottle:`<path d="M38 28h14v18q10 8 10 20v54H28V66q0-12 10-20z"/><path d="M28 80h34v24H28z"/>`,
+box:`<path d="M12 66l33-14 33 14-33 14zM12 66v34l33 15 33-15V66M45 80v35"/><path d="M28 59l33 14"/>`,
+cloth:`<path d="M31 42l-20 14 9 18 9-5v52h32V69l9 5 9-18-20-14q-14 12-28 0z"/>`,
+flower:`<circle cx="45" cy="58" r="7"/><path d="M45 51q-10-18 0-24 10 6 0 24M52 58q18-10 24 0-6 10-24 0M45 65q10 18 0 24-10-6 0-24M38 58q-18 10-24 0 6-10 24 0"/><path d="M45 89v42M45 112q-16-2-18-14M45 118q14-2 17-12"/>`,
+tool:`<circle cx="30" cy="112" r="10"/><circle cx="60" cy="112" r="10"/><path d="M35 103L62 38M55 103L28 38"/><circle cx="45" cy="78" r="2"/>`,
+hands:`<path d="M30 150v-22q-2-10-10-20Q10 96 9 88q0-6 6-5 7 3 13 15V52q0-6 5.500-6t5.500 6V44q0-6 5.500-6t5.500 6v5q0-6 5.500-6t5.500 6v8q0-5 5-5t5 5v44q0 18-10 27v22"/><path d="M39 52v32M50 48v34M61 56v28"/>`,
+fire:`<path d="M22 72q22-12 46 0-4 11-23 11T22 72z"/><path d="M10 92h70M18 92v6M31 92v6M45 92v6M59 92v6M72 92v6"/><path d="M26 126q-8-12 3-24 1 8 7 10 0-9 9-17 0 10 8 15 2-5 6-8 8 13 0 24z"/>`,
+pour:`<path d="M52 26h28v14q-6 12-18 12-10 0-10-12zM52 36l-9 3"/><path d="M43 40q-3 20 0 52"/><ellipse cx="45" cy="96" rx="30" ry="10"/><path d="M15 96c0 20 12 30 30 30s30-10 30-30"/>`,
+shelf:`<path d="M8 24h74v112H8zM8 62h74M8 100h74"/><path d="M14 62V34h7v28M21 62V38h6v24M27 62V32h8v30M40 62l8-27 7 2-7 25M62 62V36h6v26M68 62V33h7v29M14 100V74h8v26M22 100V70h6v30M34 100V76h7v24M41 100V72h8v28M58 100V74h6v26M64 100V70h9v30M16 136v-26h7v26M23 136v-22h8v22M44 136v-28h6v28M50 136v-24h8v24M66 136v-26h7v26"/>`,
+seat:`<path d="M6 84h78M12 84v44M78 84v44"/><path d="M20 104h12v24M20 104v24M39 104h12v24M39 104v24M58 104h12v24M58 104v24"/><path d="M24 84v-8h8v8M58 84v-8h8v8"/><path d="M45 20v14M36 42q9-14 18 0z"/>`,
+view:`<path d="M10 28h70v84H10zM45 28v84"/><path d="M10 82q12-8 24 0t24 0 22 0"/><circle cx="62" cy="50" r="8"/><path d="M4 120h82"/>`,
+storefront:`<path d="M10 50h70v82H10z"/><path d="M6 50l7-20h64l7 20z"/><path d="M34 132V76h22v56"/><path d="M28 68v16M36 68v16M45 68v16M54 68v16M62 68v16M26 68h38"/><path d="M16 84h12v22H16zM62 84h12v22H62z"/>`,
+sign:`<path d="M16 46h58v46H16zM45 92v40M32 132h26"/><path d="M26 60h38M26 70h38M26 80h22"/>`,
+thing:`<path d="M20 74q0-24 25-24t25 24v24q0 18-25 18T20 98z"/><path d="M20 76q25 12 50 0"/><path d="M45 24v10M22 32l6 8M68 32l-6 8"/>`};
+const ZOOM={near:1.32,mid:1,far:.74}, TALL={front:1,diag:1,top:1.12,low:.94};
+const line=c=>{const z=ZOOM[c.size]||1,y=TALL[c.angle]||1;return `<svg class="line" viewBox="0 0 90 160" aria-hidden="true"><g transform="translate(45 82) scale(${z} ${z*y}) translate(-45 -82)">${ART[c.art]||ART.thing}</g></svg>`};
+const MOVE={fix:'置いたまま',side:'ゆっくり右へ動かす',up:'ゆっくり上へ動かす'}, ANG={front:'正面から',diag:'斜め上から',top:'真上から',low:'低い位置から'}, SIZE={far:'引き',mid:'ふつう',near:'寄り'};
+const drift=(mv,p)=>mv==='side'?`translateX(${16-32*p}%)`:mv==='up'?`translateY(${-12+24*p}%)`:'none';
+
+// ---- 傾きと動き（ジャイロ） ----
+// 重力の向きから、スマホの傾きと下向きの角度を出す。iPhone は符号が逆に来る
+const tilt={on:false,x:0,y:1,z:0,w:0},IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+const onMotion=e=>{const a=e.accelerationIncludingGravity,r=e.rotationRate;if(a?.x==null)return;tilt.on=true;for(const k of'xyz')tilt[k]+=(a[k]*(IOS?-1:1)/9.8-tilt[k])*.2;tilt.w+=((r?.alpha==null?0:Math.hypot(r.alpha,r.beta,r.gamma))-tilt.w)*.25};
+const gyro=async()=>{const D=window.DeviceMotionEvent;if(!D)return;if(D.requestPermission&&await D.requestPermission().catch(()=>'x')!=='granted')return;addEventListener('devicemotion',onMotion)};     // iPhone は、押した直後にしか許可を聞けない
+// ponytail: 角度と揺れの目安は決め打ち。実機で撮ってみて、ここだけ直す
+const AIM={front:0,low:-12,diag:38,top:82},SLACK=14,SHAKE=8,FAST=30;
+const pose=(c,rec)=>{const down=Math.asin(Math.max(-1,Math.min(1,tilt.z)))*57.3,roll=Math.atan2(-tilt.x,tilt.y)*57.3,d=down-AIM[c.angle],flat=AIM[c.angle]>60;
+  const say=rec?(c.move==='fix'?(tilt.w>SHAKE?'動いています。そのまま止めて':''):tilt.w>FAST?'もっとゆっくり':''):Math.abs(d)>SLACK?(d<0?'スマホをもう少し下に向ける':'スマホをもう少し起こす'):!flat&&Math.abs(roll)>3?(roll>0?'右に傾いています。少し左へ':'左に傾いています。少し右へ'):'';
+  return{say,roll:flat?0:roll,d}};
+
+
+// ---- 覚えておく物。お店のノートと動画の企画はこの端末に、撮った画は IndexedDB に置く ----
+const blank=()=>({shop:{name:'',kind:'',sort:'',town:'',hours:''},items:[],seats:[],facts:[],voices:[],sources:[],hints:{},a:{care:{}},reason:'',reasonId:'',extra:[],style:null,ready:false});
+let D={note:blank(),works:[],at:{s:'hello'}};try{const o=JSON.parse(localStorage.toru||'null');if(o?.note)D=o}catch{}
+const N=()=>D.note,W=()=>D.works.find(w=>w.id===D.at.w),save=()=>{try{localStorage.toru=JSON.stringify(D)}catch{}};
+const db=new Promise((ok,ng)=>{const r=indexedDB.open('toru',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error)}).catch(()=>null);
+const clips=new Map(),url=c=>({...c,url:URL.createObjectURL(c.blob)});
+const loadClips=async()=>{const d=await db;if(!d)return;const all=await new Promise(ok=>{const r=d.transaction('clips').objectStore('clips').getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>ok([])});all.forEach(c=>clips.set(c.id,url(c)))};
+const saveClip=async(blob,x)=>{const c={id:'c'+Date.now()+Math.random().toString(36).slice(2,6),shop:N().shop.name,date:new Date().toLocaleDateString('ja-JP'),...x,blob};clips.set(c.id,url(c));const d=await db;if(d)await new Promise(ok=>{const t=d.transaction('clips','readwrite');t.objectStore('clips').put(c);t.oncomplete=ok;t.onerror=t.onabort=()=>{toast('この端末に動画を残せませんでした。閉じる前に仕上げてください');ok()}});return c.id};
+const dropClip=async id=>{clips.delete(id);D.works.forEach(w=>{for(const k in w.takes)if(w.takes[k]===id)delete w.takes[k]});save();const d=await db;d?.transaction('clips','readwrite').objectStore('clips').delete(id)};
+const mine=()=>[...clips.values()].filter(c=>!c.video&&c.shop===N().shop.name).reverse(),clipOf=(w,i)=>clips.get(w.takes[i]);
+
+// ---- 画面の切り替え ----
+const TABS={home:['動画','<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/>'],lib:['素材','<rect x="3" y="6" width="13" height="15" rx="2.5"/><path d="M8 3h10a3 3 0 0 1 3 3v11"/>'],shop:['お店','<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/>']};
+const STAGE={news:0,thinking:0,deck:0,listing:0,plan:0,how:1,shoot:1,edit:2,post:2},OB=['name','base','q','why'];
+let stop=()=>{};                    // 動いている小さな画面、カメラ、待ち時計を止める
+const go=(s,o={})=>{document.querySelector('.toast')?.remove();$('#over').innerHTML='';stop();stop=()=>{};D.at={...D.at,...o,s};save();draw();scrollTo(0,0);$('#app').focus({preventScroll:true})};
+const doneStage=w=>[!!w.sheet,!!w.sheet&&w.sheet.cuts.every((_,i)=>clipOf(w,i)),clips.has(w.movie)];
+const draw=()=>{const s=D.at.s,tab=TABS[s],w=W();$('#nav').hidden=!tab;$('#nav').innerHTML=tab?`<div>${Object.entries(TABS).map(([k,[n,i]])=>`<button data-k="${k}" ${k===s?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg>${n}</button>`).join('')}</div>`:'';document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.k));
+  const st=STAGE[s],ok=w?doneStage(w):[];$('#top').hidden=s==='hello'||s==='shoot';
+  $('#top').innerHTML='<div>'+(tab?`<b>撮影アシスト</b>`:st!=null?`<div class="flow">${['企画','撮影','編集'].map((n,i)=>`<button data-i="${i}" class="${i===st?'now':ok[i]?'ok':''}" ${i===st?'aria-current="step"':''}>${n}</button>`).join('')}</div><button class="ic" id="x">閉じる</button>`:`<button class="ic" id="bk">戻る</button><div class="meter"><i style="width:${pct()}%"></i></div>`)+'</div>';
+  if($('#x'))$('#x').onclick=()=>go('home');if($('#bk'))$('#bk').onclick=back;
+  document.querySelectorAll('.flow button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!w?.sheet)return i&&toast('先に、企画を選びます');go(['plan','how','edit'][i])});
+  $('#app').innerHTML='';SCREEN[s]()};
+const pct=()=>{const{s,i=0}=D.at,n=KATA.QS.length+4;return Math.round(({name:1,reading:1.5,base:2,q:3+i,why:3+KATA.QS.length}[s]||1)/n*100)};
+const back=()=>{const{s,i=0,edit}=D.at;if(edit)return go('shop',{edit:false});s==='name'||s==='reading'?go('hello'):s==='base'?go('name'):s==='q'?(i?go('q',{i:i-1}):go('base')):go('q',{i:KATA.QS.length-1})};
+const put=(html,on={})=>{$('#app').innerHTML=html;for(const[k,f]of Object.entries(on))document.querySelectorAll('#app '+k).forEach((e,i)=>e.onclick=ev=>f(e,i,ev))};
+const foot=(label,id='ok',cls='')=>`<div class="foot"><div><button class="primary ${cls}" id="${id}">${label}</button></div></div>`;
+
+// 小さな画面で、カットを順に流す。撮った画が無い所は線の絵
+const player=(el,cuts,{clip=()=>null,style=0}={})=>{let i=0,t0=0,raf=0;el.innerHTML='<div class="segs">'+cuts.map(()=>'<i><b></b></i>').join('')+'</div><div class="pic"></div><div class="tp s'+style+'"></div>';
+  const pic=el.querySelector('.pic'),tp=el.querySelector('.tp'),bars=[...el.querySelectorAll('.segs b')];
+  const show=n=>{i=n;t0=performance.now();const c=cuts[n],k=clip(n);pic.innerHTML=k?'<video muted playsinline></video>':line(c);const v=pic.querySelector('video');if(v){v.src=k.url;v.currentTime=c.from??.4;v.play().catch(()=>{})}tp.innerHTML=c.telop?`<span>${esc(c.telop)}</span>`:'';bars.forEach((b,j)=>b.style.width=j<n?'100%':'0')};
+  const tick=()=>{const c=cuts[i],p=Math.min(1,(performance.now()-t0)/1000/c.sec);bars[i].style.width=p*100+'%';const s=pic.querySelector('svg');if(s)s.style.transform=drift(c.move,p);if(p>=1)show((i+1)%cuts.length);raf=requestAnimationFrame(tick)};
+  show(0);tick();return()=>cancelAnimationFrame(raf)};
+const pcuts=p=>p.cuts.map((c,i)=>({...c,telop:i===0?p.hook:i===p.cuts.length-1?p.ending:''}));
+const waiting=(title,lines,art)=>{put(`<div class="wait"><div class="phone" style="width:112px">${line({art})}</div><h1>${title}</h1><p class="lead">${lines}</p><p class="lead" id="sec" aria-hidden="true"></p></div>`);const t0=Date.now(),t=setInterval(()=>{const e=$('#sec');if(e)e.textContent=Math.round((Date.now()-t0)/1000)+' 秒'},1000);stop=()=>clearInterval(t)};
+const warn=b=>b?.length?`<div class="warn"><b>前提に合っていない所が残っています</b><br>${b.map(esc).join('<br>')}</div>`:'';
+const premise=(p,w)=>`〔${esc(N().a.times?.[0]?N().a.times[0]+'に見る人':w.when)}〕${esc(p.who.state)}の「${esc(p.who.want)}」に、「${esc(p.reason)}」で答える`;
+const lines=t=>String(t||'').split(/[、,\n]/).map(x=>x.trim()).filter(Boolean).slice(0,8);
+
+// ---- 質問の欄 ----
+const optsOf=f=>f.opts==='items'?N().items:f.opts==='voices'?N().voices.filter(v=>v.kind==='うれしい').map(v=>v.text):f.opts==='voicefacts'?N().hints.voice?.choices||['注文が入ってから仕上げる','一つずつ手で確かめる','その日の分だけ用意する']:f.opts||[];
+const chips=(k,o,on)=>o.length?`<div class="chips" data-k="${k}">${o.map(x=>`<button class="chip" type="button" aria-pressed="${on(x)}">${esc(x)}</button>`).join('')}</div>`:'';
+const field=f=>{const a=N().a,v=a[f.k],lb=f.label?`<label for="i-${f.k}"><b>${f.label}</b></label>`:'';
+  if(f.t==='care')return chips('care',Object.keys(KATA.CARE),x=>x in(a.care||{}))+`<div class="col">${Object.entries(a.care||{}).map(([c,t])=>`<label><b>${c}</b>は、どんなふうに？<input type="text" data-c="${c}" maxlength="60" value="${esc(t)}" placeholder="${KATA.CARE[c]}"></label>`).join('')}</div>`;
+  const o=optsOf(f),on=x=>f.t==='many'?(v||[]).includes(x):v===x;return lb+chips(f.k,o,on)+(f.t==='fill'?`<input type="text" id="i-${f.k}" maxlength="80" value="${esc(v||'')}" placeholder="${esc(f.ph||'')}">`:'')};
+const bind=(f,again)=>{const a=N().a,g=document.querySelector(`.chips[data-k="${f.k}"]`),inp=$('#i-'+f.k);g?.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const x=b.textContent;
+    if(f.t==='care'){const c=a.care;if(x in c)delete c[x];else if(Object.keys(c).length>2)return toast('3つまでにすると、話がぼやけません');else c[x]=N().hints.care?.find(h=>h.cat===x)?.text||'';save();again();return document.querySelector(`[data-c="${x}"]`)?.focus()}
+    if(f.t==='many')a[f.k]=(a[f.k]||[]).includes(x)?a[f.k].filter(y=>y!==x):[...(a[f.k]||[]),x];else a[f.k]=a[f.k]===x?'':x;if(inp)inp.value=a[f.k];g.querySelectorAll('.chip').forEach(y=>y.setAttribute('aria-pressed',f.t==='many'?a[f.k].includes(y.textContent):a[f.k]===y.textContent));save()});
+  if(inp)inp.oninput=()=>{a[f.k]=inp.value;g?.querySelectorAll('.chip').forEach(y=>y.setAttribute('aria-pressed',y.textContent===inp.value));save()};
+  if(f.t==='care')document.querySelectorAll('[data-c]').forEach(e=>e.oninput=()=>{a.care[e.dataset.c]=e.value;save()})};
+
+// ---- 画面。段の番号は要件定義と同じ ----
+const SCREEN={
+// 段1 お店を知る（オンボーディング）
+hello(){put(`<div class="hero" style="margin-top:20px">${['fire','lift','shelf'].map(a=>`<div class="phone">${line({art:a})}</div>`).join('')}</div><h1 style="font-size:32px">撮影アシスト</h1><p class="lead" style="font-size:17px">お店の動画を、企画から、撮影、編集まで。<br>何を撮るかは、いっしょに決めます。あなたは、線に合わせて撮るだけです。</p>${pass()}${foot('はじめる','ok','lime')}`,{'#ok':()=>go('name',{edit:false})});bindPass()},
+name(){const s=N().shop;put(`<h1>お店の名前を教えてください</h1>${LIVE?'<p class="lead">お店のページや口コミなど、公開されている情報を先に読みます。読めば分かる事は聞きません。</p>':''}<label for="n"><b>お店の名前</b></label><input type="text" id="n" maxlength="60" autocomplete="off" enterkeyhint="next" value="${esc(s.name)}" placeholder="例: 〇〇食堂"><label for="t"><b>町の名前</b></label><input type="text" id="t" maxlength="20" autocomplete="off" value="${esc(s.town)}" placeholder="例: 下北沢">${foot('次へ')}`,{'#ok':()=>{s.name=$('#n').value.trim();s.town=$('#t').value.trim();if(!s.name)return toast('お店の名前を入れてください');LIVE&&!D.at.edit?read():go('base')}});$('#n').focus();$('#n').onkeydown=e=>e.key==='Enter'&&!e.isComposing&&$('#t').focus()},
+reading(){waiting('お店の事を読んでいます','お店のページ、口コミ、紹介記事を探しています。1〜3分かかります。','storefront')},
+base(){const n=N(),s=n.shop,seat=['カウンター席','テーブル席','1人で座れる席','個室','テラス','作っている所が見える'],ai=n.facts.length;
+  put(`<h1>${ai?'合っていますか？':s.name+'の事を、少しだけ'}</h1><p class="lead">${ai?'ちがう所だけ直してください。ここで残した事実だけを、動画に使います。':'企画を考える時に使います。'}</p>
+  ${n.others?.length?`<div class="box col"><b>${esc(s.name)}（${esc(s.address||s.town)}）</b><small>ちがうお店の時は、こちらから</small><div class="chips">${n.others.map(o=>`<button class="chip o">${esc(o.name)}（${esc(o.town)}）</button>`).join('')}</div></div>`:''}
+  <div class="col"><b>どんなお店ですか？</b><div class="chips" id="kd">${KATA.KIND.map(k=>`<button class="chip" aria-pressed="${s.kind===k}">${k}</button>`).join('')}</div></div>
+  <label><b>細かく言うと</b><input type="text" id="so" maxlength="20" value="${esc(s.sort)}" placeholder="例: ラーメン屋、猫カフェ、靴の修理"></label>
+  <label><b>主な品やサービス</b><input type="text" id="it" maxlength="160" value="${esc(n.items.join('、'))}" placeholder="例: チャーシュー麺、味玉、替え玉"></label>
+  <div class="col"><label for="se"><b>席や設備</b></label><div class="chips" id="sc">${seat.map(k=>`<button class="chip" aria-pressed="${n.seats.includes(k)}">${k}</button>`).join('')}</div><input type="text" id="se" maxlength="160" value="${esc(n.seats.join('、'))}" placeholder="例: カウンター8席、天井までの本棚"></div>
+  ${ai?`<h2>読んで分かった事</h2><div class="box">${n.facts.map(x=>`<div class="fact ${x.off?'off':''}"><span>${esc(x.text)}</span><button class="tog" aria-pressed="${!x.off}">${x.off?'ちがう':'合ってる'}</button><small>元: ${esc(x.source)}</small></div>`).join('')}</div>`:''}
+  ${n.voices.length?`<h2>お客さんの声</h2><p class="lead">感じ方は人によって変わるので、そのまま動画には使いません。隠れた良さを見つける手がかりにします。</p><div class="box">${n.voices.map(v=>`<div class="fact"><span>${esc(v.text)}</span><small>${v.many?'何人もの声':'1人の声'}</small></div>`).join('')}</div>`:''}
+  ${n.sources.length?`<details><summary><b>読んだページ（${n.sources.length}）</b></summary><div class="src">${n.sources.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noreferrer noopener">${esc(x.title)}</a>`).join('')}</div></details>`:''}${foot(D.at.edit?'保存する':'質問へ進む')}`,
+  {'#kd .chip':(e,i)=>{s.kind=KATA.KIND[i];document.querySelectorAll('#kd .chip').forEach((x,j)=>x.setAttribute('aria-pressed',i===j));save()},'#sc .chip':e=>{const k=e.textContent,l=lines($('#se').value),h=l.includes(k);$('#se').value=(h?l.filter(x=>x!==k):[...l,k]).join('、');e.setAttribute('aria-pressed',!h)},
+   '.tog':(e,i)=>{const x=n.facts[i];x.off=!x.off;save();e.parentElement.classList.toggle('off',x.off);e.textContent=x.off?'ちがう':'合ってる';e.setAttribute('aria-pressed',!x.off)},'.o':(e,i)=>{const o=n.others[i];s.name=o.name;s.town=o.town;read()},
+   '#ok':()=>{if(!s.kind)return toast('近いお店を、1つ選んでください');s.sort=$('#so').value.trim();n.items=lines($('#it').value);n.seats=lines($('#se').value);D.at.edit?go('shop',{edit:false}):go('q',{i:0})}})},
+q(){const i=D.at.i||0,q=KATA.QS[i],n=N(),a=n.a,h=i===2&&n.hints.voice,dug=new Set();if(h&&!a.said)a.said=h.said;
+  const show=()=>{put(`<p class="lead">質問 ${i+1} / ${KATA.QS.length}</p><h1>${esc(h?h.q:q.q)}</h1><p class="lead">${q.why}</p>${q.f.map(f=>`<div class="col">${field(f)}</div>`).join('')}<div id="dig"></div><p class="lead" style="font-size:14px">書くのが大変な時は、キーボードのマイクで話しても入れられます。</p>${foot(D.at.edit?'保存する':'次へ')}`,{'#ok':next});q.f.forEach(f=>bind(f,show))};
+  const next=()=>{const cs=Object.entries(a.care||{});if(q.need==='show'&&!a.show?.trim()||q.need==='care'&&!cs.some(x=>x[1].trim()))return toast('ここだけは、教えてください');
+    const t=[...q.f.filter(f=>['show','how','fact'].includes(f.k)).map(f=>[f.k,a[f.k]||'',$('#i-'+f.k)]),...(q.need==='care'?cs.map(([c,x])=>[c,x,document.querySelector(`[data-c="${c}"]`)]):[])].find(([k,x])=>!dug.has(k)&&KATA.dig(x));
+    if(t){dug.add(t[0]);$('#dig').innerHTML=`<p class="ask">「${esc(t[1])}」${KATA.dig(t[1])}</p>`;t[2].focus();return t[2].select()}      // 掘るのは 1 回だけ。出なければ止めずに進む
+    for(const[c,x]of cs)if(!x.trim())delete a.care[c];if(D.at.edit)return go('shop',{edit:false});i+1<KATA.QS.length?go('q',{i:i+1}):go('why')};show()},
+why(){const n=N(),o=KATA.reasons(n);if(!o.some(x=>x.text===n.reason)&&(!n.reason||!D.at.edit)){n.reason=o[0]?.text||'';n.reasonId=o[0]?.id||'A1'}
+  put(`<h1>このお店が選ばれる訳は、これで合っていますか？</h1><p class="lead">聞いた事を、お客さんの側の1文にしました。1つ目の企画は、必ずこれが答えになります。</p><div class="col">${o.map(x=>`<button class="chip c" style="font-size:17px;padding:14px" aria-pressed="${x.text===n.reason}">${esc(x.text)}</button>`).join('')}</div><label for="t"><b>自分の言葉で直す</b></label><textarea id="t" maxlength="80">${esc(n.reason)}</textarea><div id="dig"></div>${foot(D.at.edit?'保存する':'お店のノートを作る','ok','lime')}`,
+  {'.c':(e,i)=>{n.reason=o[i].text;n.reasonId=o[i].id;$('#t').value=n.reason;document.querySelectorAll('.c').forEach((x,j)=>x.setAttribute('aria-pressed',i===j));save()},'#ok':()=>{const v=$('#t').value.trim(),d=KATA.dig(v);if(!v)return toast('1つ選ぶか、書いてください');if(d&&!$('#dig').innerHTML){$('#dig').innerHTML=`<p class="ask">${d}</p>`;return}n.reason=v;n.ready=true;go(D.at.edit?'shop':'home',{edit:false})}})},
+// ホーム
+home(){const n=N();if(!n.ready)return go('hello');
+  put(`<h1>${esc(n.shop.name)}</h1><button class="new" id="new"><div class="phone" style="color:#C8F03C">${line({art:'fire'})}</div><span>新しい動画を作る<small>企画が5つ出ます。撮るのは${esc(n.a.minutes||'15分')}ほど</small></span></button>
+  ${D.works.length?`<h2>作っている動画</h2><div class="col">${D.works.map(w=>{const p=w.plans?.[w.pick],ok=doneStage(w),c=w.sheet&&w.sheet.cuts.map((_,i)=>clipOf(w,i)).find(Boolean);return`<button class="work"><div class="phone">${c?`<video src="${c.url}#t=0.4" muted playsinline preload="metadata"></video>`:line(p?.cuts[0]||{art:'thing'})}</div><div><b>${esc(p?.title||'企画を選んでいる所')}</b><small>${esc(w.date)}</small><div class="prog3">${['企画','撮影','編集'].map((x,i)=>`<i class="${ok[i]?'ok':''}">${x}</i>`).join('')}</div></div></button>`}).join('')}</div>`:'<p class="lead">まだ動画はありません。上のボタンから、1本目を作れます。</p>'}`,
+  {'#new':()=>go('news'),'.work':(e,i)=>{const w=D.works[i],ok=doneStage(w);go(!w.sheet?'deck':ok[2]?'post':ok[1]?'edit':ok[0]&&Object.keys(w.takes).length?'how':'plan',{w:w.id})}})},
+// 素材。使い回す画の置き場
+lib(){const all=mine(),used=id=>D.works.filter(w=>Object.values(w.takes||{}).includes(id)).map(w=>w.plans[w.pick]?.title);
+  put(`<h1>素材</h1><p class="lead">撮った画は、次の動画で使い回せます。品や店内が変わったら、古い画を外してください。</p><label class="ghost" style="cursor:pointer">スマホの動画を足す<input type="file" accept="video/*" id="file" hidden></label>${all.length?`<div class="lib">${all.map(c=>`<button data-id="${c.id}"><div class="phone"><video src="${c.url}#t=0.4" muted playsinline preload="metadata"></video></div>${esc(c.what)}<br><small>${esc(c.date)}・${used(c.id).length?used(c.id).length+'本で使用':'まだ使っていない'}</small></button>`).join('')}</div>`:'<p class="lead">まだ素材はありません。</p>'}`,
+  {'.lib button':e=>{const c=clips.get(e.dataset.id);sheet(`<h2>${esc(c.what)}</h2><div class="phone" style="width:150px;margin:0 auto"><video src="${c.url}" muted playsinline autoplay loop></video></div><p class="lead">${used(c.id).length?'使った動画: '+used(c.id).map(esc).join('、'):'まだ、どの動画でも使っていません。'}</p><button class="ghost" id="del">この素材を外す</button>`);$('#del').onclick=async()=>{if($('#del').dataset.y){await dropClip(c.id);go('lib')}else{$('#del').dataset.y=1;$('#del').textContent='元に戻せません。本当に外す'}}}});
+  $('#file').onchange=async e=>{const f=e.target.files[0];if(f){await saveClip(f,{art:'thing',what:f.name.replace(/\.\w+$/,'').slice(0,24)});go('lib')}}},
+// お店のノート。いつでも直せる
+shop(){const n=N(),a=n.a,rows=[['お店',`${n.shop.name}・${n.shop.sort||n.shop.kind}・${n.shop.town||'町は未入力'}`,()=>go('base',{edit:true})],['品やサービス',n.items.join('、'),()=>go('base',{edit:true})],['席や設備',n.seats.join('、'),()=>go('base',{edit:true})],['選ばれる訳',n.reason,()=>go('why',{edit:true})],...[['まず見せたい物',[a.show,a.how].filter(Boolean).join(' / ')],['こだわり',Object.entries(a.care||{}).map(([c,t])=>`${c}: ${t}`).join(' / ')],['お客さんによく言われる事',[a.said&&`「${a.said}」`,a.fact].filter(Boolean).join(' → ')],['よく来る人',[...(a.people||[]),...(a.times||[])].join('、')],['増やしたいお客さん',a.grow],['出てよい人・映さない物',[...(a.ok||[]),a.ng&&'映さない: '+a.ng].filter(Boolean).join('、')],['撮れる時間',[a.minutes,a.slot].filter(Boolean).join('、')],['出す所',(a.where||[]).join('、')]].map(([k,v],i)=>[k,v,()=>go('q',{i,edit:true})])];
+  put(`<h1>お店のノート</h1><p class="lead">企画も撮影も、全部ここに書いた事だけで作ります。同じ事は二度聞きません。</p><div class="box">${rows.map(r=>`<div class="fact"><div><dt>${r[0]}</dt><dd>${esc(r[1])||'<span class="lead">まだ聞いていない</span>'}</dd></div><button class="text e">直す</button></div>`).join('')}</div>
+  ${n.extra.length?`<h2>聞いた話</h2><div class="box">${n.extra.map(x=>`<div class="fact"><div><small>${esc(x.q)}（${esc(x.date)}）</small><dd>${esc(x.a)}</dd></div></div>`).join('')}</div>`:''}${pass()}
+  <p class="hint" style="text-align:left">${LIVE?'お店の名前と答えは、企画を考える AI に送ります。撮った動画は、この端末の中だけに残ります。':'お店の情報と撮った動画は、この端末の中だけに残ります。どこにも送りません。'}</p><div><button class="text" id="re">別のお店で始める</button></div>`,{'.e':(e,i)=>rows[i][2](),'#re':e=>{if(!e.dataset.y){e.dataset.y=1;e.textContent='今のノートと企画が消えます。本当に始める';return}D={note:blank(),works:[],at:{s:'hello'}};go('hello')}});bindPass()},
+// 段2 今回のネタを聞く（毎回 1 問だけ）
+news(){const n=N(),q=KATA.NEWS[n.extra.length%KATA.NEWS.length],wh=['2週間以内','来月','決めていない'];let when=wh[0];
+  put(`<h1>${q}</h1><p class="lead">動画ごとに、1つだけ聞きます。答えはノートに貯めて、同じ事は聞きません。</p><textarea id="t" maxlength="200" placeholder="例: 初めての人は、肉の大きさに驚いて写真を撮る"></textarea><div id="dig"></div><b>いつごろ出しますか？</b><div class="chips w">${wh.map((x,i)=>`<button class="chip" aria-pressed="${!i}">${x}</button>`).join('')}</div>${foot('企画を5つ出す','ok','lime')}<p class="hint">思いつかない時は、書かずに進めます</p>`,
+  {'.w .chip':(e,i)=>{when=wh[i];document.querySelectorAll('.w .chip').forEach((x,j)=>x.setAttribute('aria-pressed',i===j))},'#ok':()=>{const v=$('#t').value.trim(),d=KATA.dig(v);if(d&&!$('#dig').innerHTML){$('#dig').innerHTML=`<p class="ask">${d}</p>`;return}if(v)n.extra.push({q,a:v,date:new Date().toLocaleDateString('ja-JP')});const w={id:'w'+Date.now(),news:v,when,date:new Date().toLocaleDateString('ja-JP'),plans:[],di:0,liked:[],pick:null,sheet:null,how:{},takes:{},seen:[]};D.works.unshift(w);D.at.w=w.id;plans(w)}})},
+thinking(){waiting('5つの方向で考えています','似た案が並ばないように、向ける人と根拠を分けています。1〜3分かかります。','tool')},
+listing(){waiting('企画書にしています','頭の一言を選び、画ごとに「何をするか」まで決めています。1〜2分かかります。','hands')},
+// 段3 企画を選ぶ
+deck(){const w=W();if(!w)return go('home');const ps=w.plans,p=ps[w.di];
+  if(!p){const l=w.liked.map(i=>ps[i]);return put(`<h1>${l.length?'どれを撮りますか？':'合う物がありませんでしたか？'}</h1><div class="col">${l.map(x=>`<button class="chip l" style="padding:14px"><span class="tag">${esc(x.axis)}</span> <b>${esc(x.title)}</b></button>`).join('')}</div><button class="primary" id="re">最初から見直す</button><button class="ghost" id="new">${LIVE?'別の5案を出す':'お店のノートを直して、出し直す'}</button>`,{'.l':(e,i)=>sheetOf(w,w.liked[i]),'#re':()=>{w.di=0;w.liked=[];go('deck')},'#new':()=>LIVE?plans(w):go('shop')})}
+  put(`<div class="row"><h2 class="grow">企画 ${w.di+1} / ${ps.length}</h2>${w.di?'<button class="text" id="pv">1つ戻る</button>':''}</div><div class="deck">${ps[w.di+1]?card(ps[w.di+1],w,'under'):''}${card(p,w,'top')}</div><div class="dbtn"><button class="r" id="no">合わない</button><button class="r" id="li">撮りたい</button><button class="primary lime" id="go">これを撮る</button></div><p class="hint">右へ: 撮りたい　左へ: 合わない　上へ: これを撮る</p>`,
+  {'#no':()=>fly(-1),'#li':()=>fly(1),'#go':()=>sheetOf(w,w.di),'#pv':()=>{w.di--;w.liked=w.liked.filter(x=>x!==w.di);go('deck')}});stop=player(document.querySelector('.top .phone'),pcuts(p));swipe(document.querySelector('.top'))},
+// 段4 企画書
+plan(){const w=W(),p=w?.plans[w.pick],s=w?.sheet;if(!s)return go('deck');const b=KATA.base(N(),w.news),ev=id=>{const f=N().facts.find(f=>f.id===id);return f?[f.text,'お店が確かめた事実（元: '+f.source+'）']:[b[+id.slice(1)-1]?.a||'','お店の人の言葉']};
+  put(`<div class="two"><div class="phone"></div><div class="col"><span><span class="tag">${esc(p.axis)}</span></span><h1 style="font-size:22px">${esc(p.title)}</h1><p style="font-size:15px">${esc(p.story)}</p></div></div>${warn([...(p.bad||[]),...(s.bad||[])].filter((x,i,a)=>a.indexOf(x)===i))}
+  <div class="box"><dl><div><dt>前提</dt><dd>${premise(p,w)}</dd></div><div><dt>その人が困っている事</dt><dd>${esc(p.who.trouble)}</dd></div><div><dt>伝える事は、1つだけ</dt><dd>${esc(p.message)}</dd></div><div><dt>ふつうの店では言えない訳</dt><dd>${esc(p.only_here)}</dd></div><div><dt>目的</dt><dd>${esc(p.stage)}</dd></div></dl></div>
+  <h2>根拠</h2><div class="col">${p.evidence.map(ev).filter(x=>x[0]).map(x=>`<div class="ev">${esc(x[0])}<small>${esc(x[1])}</small></div>`).join('')}</div>
+  <h2>頭の一言</h2><div class="box"><b style="font-size:19px">${esc(s.cuts[0].telop)}</b><p class="lead">${esc(s.hook_why)}</p><details style="margin-top:6px"><summary>ほかに考えた案</summary><ul style="margin:6px 0 0;padding-left:20px">${s.hooks.filter(h=>h!==s.cuts[0].telop).map(h=>`<li>${esc(h)}</li>`).join('')}</ul></details></div>
+  <h2>画ごとの中身</h2><div>${s.cuts.map((c,i)=>`<div class="cut"><div class="phone">${line(c)}</div><div><h3><span class="num">${i+1}</span> ${esc(c.do)}</h3><p>${esc(c.why)}・${c.sec}秒</p>${c.telop?`<span class="say">${esc(c.telop)}</span>`:''}</div></div>`).join('')}</div>
+  <h2>行くのをやめる訳と、答える所</h2><div class="box">${s.worries.map(x=>`<div class="fact"><span>${esc(x.worry)}${x.answer?'<br><small>'+esc(x.answer)+'</small>':''}</span><b>${esc(x.where)}</b></div>`).join('')}</div><div><button class="text" id="bk2">ほかの企画を見る</button></div>${foot('この企画で、撮影へ進む','ok','lime')}`,{'#ok':()=>go('how'),'#bk2':()=>go('deck')});stop=player($('.two .phone'),s.cuts)},
+// 段5 使い回すか、新しく撮るかを、画ごとに選ぶ
+how(){const w=W(),s=w?.sheet;if(!s)return go('home');const all=mine();s.cuts.forEach((c,i)=>{if(w.how[i])return;const m=i&&c.reuse&&all.find(x=>x.art===c.art);w.how[i]=m?'old':'new';if(m)w.takes[i]=m.id});save();
+  const left=s.cuts.map((_,i)=>i).filter(i=>!clipOf(w,i));
+  put(`<h1>画ごとに、使い回すか、新しく撮るか</h1><p class="lead">${all.length?'おすすめを先に付けました。そのままでよければ、下を押すだけです。':'1本目なので、全部新しく撮ります。スマホにある動画を使う事もできます。'}</p>${s.prepare.length?`<div class="box"><b>撮る前に</b><ul style="margin:4px 0 0;padding-left:20px">${s.prepare.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}<div>${s.cuts.map((c,i)=>{const t=clipOf(w,i);return`<div class="cut"><div class="phone">${t?`<video src="${t.url}#t=0.4" muted playsinline preload="metadata"></video>`:line(c)}</div><div><h3><span class="num">${i+1}</span> ${esc(c.do)}</h3><p>${t?`${t.date}に撮った画が入っています`:`${esc(c.place)}・負担は${esc(c.burden)}`}</p><div class="sw" data-i="${i}"><button data-v="new" aria-pressed="${w.how[i]==='new'}">新しく撮る</button><button data-v="old" aria-pressed="${w.how[i]==='old'}">使い回す</button></div></div></div>`}).join('')}</div>${Object.values(w.how).includes('old')?'<div><button class="text" id="all">全部、新しく撮る</button></div>':''}${foot(left.length?`撮影を始める（あと${left.length}個）`:'編集へ進む','ok','lime')}`,
+  {'.sw button':e=>{const i=+e.parentElement.dataset.i;if(e.dataset.v==='new'){if(w.how[i]==='old')delete w.takes[i];w.how[i]='new';go('how')}else pickClip(w,i)},'#all':()=>{s.cuts.forEach((_,i)=>{if(w.how[i]==='old')delete w.takes[i];w.how[i]='new'});go('how')},'#ok':()=>left.length?go('shoot',{c:null}):go('edit')})},
+shoot(){camera()},
+// 段7 編集。文字の形・大きさ・位置はプログラムが決める
+edit(){const w=W(),s=w?.sheet;if(!s)return go('home');const n=N(),cs=s.cuts,left=cs.filter((_,i)=>!clipOf(w,i)).length,total=()=>cs.reduce((a,c)=>a+c.sec,0),low=i=>i&&i<cs.length-1?2.2:1.5;n.style??=0;
+  const pv=()=>{stop();stop=player($('.ed'),cs,{clip:i=>clipOf(w,i),style:n.style});$('#tt').textContent=`全部で${total().toFixed(1)}秒${total()>30?'。30秒までに縮めてください':''}`};
+  put(`<div class="phone ed" style="width:min(240px,64vw);margin:0 auto"></div><p class="hint" id="tt"></p>${left?`<div class="warn">まだ撮っていない画が${left}個あります。そこは線の絵で入ります。</div>`:''}
+  <h2>文字の見た目</h2><div class="chips st">${STYLES.map((x,i)=>`<button class="chip" aria-pressed="${i===n.style}">${x}</button>`).join('')}</div><h2>気になる画だけ、直せます</h2><div>${cs.map((c,i)=>`<div class="cut"><div class="phone">${clipOf(w,i)?`<video src="${clipOf(w,i).url}#t=${c.from??.4}" muted playsinline preload="metadata"></video>`:line(c)}</div><div class="col"><label><b><span class="num">${i+1}</span> 文字</b><input type="text" data-i="${i}" maxlength="40" value="${esc(c.telop)}" placeholder="文字なし"></label><div class="row"><span class="step" data-i="${i}" data-k="sec"><button aria-label="短く">−</button><output>${c.sec}秒</output><button aria-label="長く">＋</button></span>${clipOf(w,i)?`<span class="step" data-i="${i}" data-k="from"><button aria-label="前から使う">←</button><output>${(c.from??.4).toFixed(1)}秒から</output><button aria-label="後ろから使う">→</button></span>`:''}</div></div></div>`).join('')}</div><p class="lead">音は、投稿する時にアプリの曲から選んで付けてください。音の無いまま出さないのがおすすめです。</p>${foot('動画にする','ok','lime')}`,
+  {'.st .chip':(e,i)=>{n.style=i;save();document.querySelectorAll('.st .chip').forEach((x,j)=>x.setAttribute('aria-pressed',i===j));pv()},'#ok':()=>make(w)});
+  document.querySelectorAll('.cut input').forEach(e=>e.onchange=()=>{const c=cs[+e.dataset.i],v=e.value.trim(),d=v&&KATA.dig(v);c.telop=v;save();pv();if(d&&+e.dataset.i)toast(d)});
+  document.querySelectorAll('.step button').forEach((b,j)=>b.onclick=()=>{const p=b.parentElement,i=+p.dataset.i,c=cs[i],up=j%2?1:-1;if(p.dataset.k==='sec')c.sec=Math.round(Math.max(low(i),Math.min(8,c.sec+up*.5))*10)/10;else c.from=Math.round(Math.max(0,Math.min(30,(c.from??.4)+up*.5))*10)/10;p.querySelector('output').textContent=p.dataset.k==='sec'?c.sec+'秒':c.from.toFixed(1)+'秒から';save();pv()});pv()},
+// 段8 見て直す、投稿する
+post(){const w=W(),s=w?.sheet,m=clips.get(w?.movie);if(!s)return go('home');if(!m)return go('edit');const p=s.caption,cap=[p.first,p.body,p.tags.map(t=>'#'+t).join(' ')].filter(Boolean).join('\n'),name=`${N().shop.name}.${m.blob.type.includes('mp4')?'mp4':'webm'}`;
+  put(`<h1>できました</h1><video src="${m.url}" controls playsinline style="width:min(260px,70vw);border-radius:14px;background:#000;display:block;margin:0 auto"></video><a class="primary lime" id="sv" href="${m.url}" download="${esc(name)}">動画を保存する</a>
+  <h2>出す前に、3つだけ見てください</h2><div class="box">${['何の話か分からない文は、ありませんか？','同じ気持ちを言うだけの所は、ありませんか？','このお店の話だと、言えますか？'].map(x=>`<label class="check"><input type="checkbox">${x}</label>`).join('')}<button class="ghost" id="fx">気になる画を直す</button></div>
+  <h2>表紙</h2><div class="row"><canvas id="cv" width="720" height="1280" style="width:120px;border-radius:10px"></canvas><button class="ghost" id="cs">表紙を保存する</button></div>
+  <h2>投稿文</h2><textarea id="cap" style="min-height:150px">${esc(w.cap??cap)}</textarea><button class="ghost" id="cp">投稿文をコピー</button>
+  <h2>確かめて、投稿文に足す事</h2><div class="box">${s.confirm.map(x=>`<label class="check"><input type="checkbox">${esc(x)}</label>`).join('')}<small>値段や営業時間は変わるので、動画には入れていません。</small></div>${foot('ホームに戻る')}`,
+  {'#ok':()=>go('home'),'#fx':()=>go('edit'),'#cp':async()=>{try{await navigator.clipboard.writeText($('#cap').value);toast('コピーしました')}catch{$('#cap').select();toast('選びました。コピーしてください')}},'#cs':()=>$('#cv').toBlob(b=>give(b,N().shop.name+'_表紙.jpg'),'image/jpeg',.92),'#sv':(e,i,ev)=>{if(phoneShare(m.blob,name))ev.preventDefault()}});
+  $('#cap').oninput=e=>{w.cap=e.target.value;save()};cover(w)}};
+
+const sheet=html=>{$('#over').innerHTML=`<div class="sheet"><div role="dialog" aria-modal="true">${html}<button class="text" id="shut">閉じる</button></div></div>`;const shut=()=>{$('#over').innerHTML=''};$('#shut').onclick=shut;$('.sheet').onclick=e=>e.target.className==='sheet'&&shut()};
+// AI につながらない時も止めない: 読むのは自分で入れてもらい、企画は型で出す
+const read=async()=>{const n=N(),{name,town}=n.shop;go('reading');try{const r=await api('find',{name:[name,town].filter(Boolean).join(' ')});if(D.at.s!=='reading')return;if(!r.found){toast('公開されている情報が見つかりませんでした。少しだけ教えてください');return go('base')}
+    Object.assign(n,{shop:{name:r.shop.name||name,town:r.shop.town||town,kind:r.shop.cat,sort:r.shop.kind,hours:r.shop.hours,address:r.shop.address},items:r.items,seats:r.seats,facts:r.facts,voices:r.voices,others:r.others,sources:r.sources||[],hints:{care:r.care,voice:r.voice}});go('base')}catch(e){if(D.at.s==='reading'){go('base');toast(e.message+'。自分で入れて進めます')}}};
+const packet=w=>{const n=N();return{shop:{name:n.shop.name,kind:n.shop.sort||n.shop.kind,town:n.shop.town},facts:n.facts.filter(f=>!f.off),voices:[...n.voices,...(n.a.said?[{id:'V0',text:n.a.said,kind:'うれしい'}]:[])],answers:KATA.base(n,w.news)}};
+const plans=async w=>{w.seen.push(...w.plans.map(p=>p.title));Object.assign(w,{di:0,liked:[],pick:null,sheet:null,how:{},takes:{}});let ps=null;if(LIVE){go('thinking');try{ps=(await api('plans',{...packet(w),seen:[...w.seen,...D.works.flatMap(x=>x===w?[]:x.plans.filter((_,i)=>i===x.pick).map(p=>p.title))]})).plans;w.ai=true}catch(e){setTimeout(()=>toast(e.message+'。答えから組み立てた案を出しました'),50)}}
+  if(!ps){w.ai=false;ps=KATA.make(N(),w.news)}w.plans=ps;save();if(!ps.length)return go('shop'),toast('ノートをもう少し書くと、企画が出せます');go('deck');if(ps.length<5&&!w.ai)toast(`ノートに答えのある方向で、${ps.length}案にしました`)};
+const sheetOf=async(w,i)=>{const p=w.plans[i],min=parseInt(N().a.minutes)||15;let s=null;if(w.ai){go('listing');try{s=await api('shots',{...packet(w),plan:p,minutes:min})}catch(e){go('deck');return toast(e.message)}}else s=KATA.sheet(p,N(),w.news,min);Object.assign(w,{pick:i,sheet:s,how:{},takes:{}});go('plan')};
+const card=(p,w,k)=>`<div class="dcard ${k}" ${k==='under'?'aria-hidden="true"':''}><div class="head"><span>${esc(p.stage)}のための動画</span><span class="tag">${esc(p.axis)}</span></div><h2>${esc(p.title)}</h2><div class="mid"><div class="phone">${k==='under'?line(p.cuts[0]):''}</div><dl><div><dt>だれの、どんな望みに</dt><dd>${esc(p.who.state)}。${esc(p.who.want)}</dd></div><div><dt>店の何で答えるか</dt><dd>${esc(p.reason)}</dd></div></dl></div><p style="font-size:14px;line-height:1.55">${esc(p.story)}</p><div class="cutline">${p.cuts.slice(0,5).map((c,i)=>`<div><b class="num">${i+1}</b><span>${esc(c.what)}</span><small>${Math.round(c.sec)}秒</small></div>`).join('')}</div><span class="stamp"></span></div>`;
+let busy=false;
+const fly=async d=>{if(busy)return;busy=true;const w=W(),e=document.querySelector('.top');e.style.transition='transform .22s ease-in';e.style.transform=`translate(${d*640}px,40px) rotate(${d*24}deg)`;await sleep(matchMedia('(prefers-reduced-motion: reduce)').matches?0:220);busy=false;if(d>0)w.liked.push(w.di);w.di++;go('deck')};
+const swipe=e=>{let s=null;const m=e.querySelector('.stamp');e.onpointerdown=v=>{s=[v.clientX,v.clientY];e.setPointerCapture(v.pointerId);e.style.transition='none'};
+  e.onpointermove=v=>{if(!s)return;const x=v.clientX-s[0],y=v.clientY-s[1];e.style.transform=`translate(${x}px,${y}px) rotate(${x/22}deg)`;const[t,b,c,o]=x>40?['撮りたい','#C8F03C','#141414',(x-40)/70]:x<-40?['合わない','#141414','#fff',(-x-40)/70]:y<-60?['これを撮る','#FF4D3D','#fff',(-y-60)/80]:['','','',0];m.textContent=t;m.style.cssText=`background:${b};color:${c};opacity:${Math.min(1,o)}`};
+  e.onpointerup=e.onpointercancel=v=>{if(!s)return;const x=v.clientX-s[0],y=v.clientY-s[1];s=null;if(v.type!=='pointercancel'){if(x>110)return fly(1);if(x<-110)return fly(-1);if(y<-140)return sheetOf(W(),W().di)}e.style.transition='transform .2s';e.style.transform='';m.style.opacity=0}};
+addEventListener('keydown',e=>{const w=W();if(D.at.s!=='deck'||!w?.plans[w.di]||$('#over').innerHTML)return;const f={ArrowRight:()=>fly(1),ArrowLeft:()=>fly(-1),ArrowUp:()=>sheetOf(w,w.di)}[e.key];if(f){e.preventDefault();f()}});
+const pickClip=(w,i)=>{const c=w.sheet.cuts[i],all=mine().sort((a,b)=>(b.art===c.art)-(a.art===c.art));sheet(`<h2>使い回す画を選ぶ</h2><p class="lead">${all.length?'合いそうな画から並べています。':'このお店の素材は、まだありません。スマホにある動画も使えます。'}</p>${all.length?`<div class="lib">${all.map(x=>`<button data-id="${x.id}"><div class="phone"><video src="${x.url}#t=0.4" muted playsinline preload="metadata"></video></div>${esc(x.what.slice(0,20))}<br><small>${esc(x.date)}</small></button>`).join('')}</div>`:''}<label class="primary" style="cursor:pointer">スマホの動画から選ぶ<input type="file" accept="video/*" id="file" hidden></label>`);
+  const set=id=>{w.takes[i]=id;w.how[i]='old';go('how')};document.querySelectorAll('.sheet .lib button').forEach(b=>b.onclick=()=>set(b.dataset.id));$('#file').onchange=async e=>{const f=e.target.files[0];if(f)set(await saveClip(f,{art:c.art,what:c.do}))}};
+
+// ---- 段6 なぞって撮る。画を並べて、次々に撮っていく ----
+const MIME=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'],mime=()=>MIME.find(m=>window.MediaRecorder?.isTypeSupported?.(m));
+const camera=async()=>{const w=W(),s=w?.sheet;if(!s)return go('home');const ord=s.order.map(n=>n-1).filter(i=>w.how[i]!=='old');if(!ord.length)return go('edit');
+  let k=ord.find(i=>!clipOf(w,i))??ord[0],cam=null,rec=null,blob=null,dead=false,facing='environment',run=0,shook=0,seen=0;const asked=gyro(),cut=()=>s.cuts[k],len=()=>Math.max(5,cut().sec+1.5);
+  const esc_=e=>e.key==='Escape'&&go('how');addEventListener('keydown',esc_);stop=()=>{dead=true;run++;removeEventListener('devicemotion',onMotion);removeEventListener('keydown',esc_);cam?.getTracks().forEach(t=>t.stop());if(rec?.state==='recording'){rec.onstop=null;rec.stop()}};
+  put(`<div class="cam"><div class="ctop"><p></p><button id="x">閉じる</button></div><div class="view"><video id="v" muted playsinline autoplay></video><div class="guide"></div><div class="level" hidden></div><div class="tp" style="top:16%;opacity:.9"></div><div class="arrow" role="status"></div><div class="count" aria-live="assertive"></div><div class="pbar"></div></div><div class="strip"></div><div class="cbot"></div></div>`,{'#x':()=>go('how')});
+  const v=$('#v'),bot=$('.cbot'),cnt=$('.count'),bar=$('.pbar'),lv=$('.level'),ar=$('.arrow'),svg=()=>$('.guide svg');
+  const open=async()=>{cam?.getTracks().forEach(t=>t.stop());cam=null;if(!navigator.mediaDevices?.getUserMedia)return;try{const m=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1080},height:{ideal:1920},frameRate:{ideal:30}},audio:false});if(dead)return m.getTracks().forEach(t=>t.stop());cam=m}catch{}};
+  const live=()=>{if(!cam)return;v.removeAttribute('src');v.srcObject=cam;v.play().catch(()=>{})};
+  const watch=()=>{if(dead)return;const c=cut(),on=rec?.state==='recording',p=tilt.on&&!blob?pose(c,on):null,m=p?.say||(c.move==='fix'?'線に重ねたら、動かさない':MOVE[c.move]+'。線についていく');if(ar.textContent!==m)ar.textContent=m;ar.classList.toggle('bad',!!p?.say);lv.hidden=!p||on;
+    if(p){lv.style.transform=`translateY(${Math.max(-90,Math.min(90,p.d*2.4))}px) rotate(${-p.roll}deg)`;lv.classList.toggle('ok',!p.say);if(on){seen++;shook+=p.say?1:0}}requestAnimationFrame(watch)};
+  const pickLabel='<label class="ghost">動画を選ぶ<input type="file" accept="video/*" id="file" hidden></label>';
+  const face=()=>{const c=cut(),n=ord.indexOf(k);$('.ctop p').innerHTML=`${n+1} / ${ord.length}　${esc(c.do)}<small>${esc(c.place)}・${ANG[c.angle]}</small>`;$('.guide').innerHTML=line(c);$('.cam .tp').innerHTML=c.telop?`<span>${esc(c.telop)}</span>`:'';svg().style.transform=drift(c.move,0);
+    $('.strip').innerHTML=ord.map((i,j)=>`<button data-i="${i}" aria-current="${i===k}" aria-label="${j+1}番目${clipOf(w,i)?'、撮影ずみ':''}">${line(s.cuts[i])}${clipOf(w,i)?'<span class="dn">OK</span>':''}</button>`).join('');document.querySelectorAll('.strip button').forEach(b=>b.onclick=()=>{if(rec?.state!=='recording'){k=+b.dataset.i;ready()}})};
+  const ready=()=>{blob=null;run++;face();$('.guide').hidden=$('.cam .tp').hidden=ar.hidden=false;cnt.textContent='';bar.style.width='0';live();
+    bot.innerHTML=cam?`<button class="ghost" id="fl">カメラ切替</button><button class="shutter" id="s" aria-label="撮り始める"></button>${pickLabel}`:`<p style="flex:1;font-size:14px;line-height:1.5">カメラを使えませんでした。ブラウザの許可を確かめるか、撮ってある動画を選んでください。</p>${pickLabel}`;
+    if($('#fl'))$('#fl').onclick=async()=>{facing=facing==='user'?'environment':'user';await open();if(!dead)ready()};if($('#s'))$('#s').onclick=shoot;$('#file').onchange=e=>{const f=e.target.files[0];if(f)review(f)}};
+  const shoot=async()=>{const me=++run,b=$('#s'),c=cut();if(!mime())return toast('このブラウザでは録画できません。Safari か Chrome で開いてください');b.onclick=()=>{if(rec?.state==='recording'){rec.onstop=null;rec.stop()}ready()};b.setAttribute('aria-label','やめる');b.classList.add('rec');
+    for(const n of[3,2,1]){cnt.textContent=n;await sleep(800);if(me!==run)return}cnt.textContent='';const ch=[];rec=new MediaRecorder(cam,{mimeType:mime(),videoBitsPerSecond:12e6});rec.ondataavailable=e=>e.data.size&&ch.push(e.data);rec.onstop=()=>me===run&&review(new Blob(ch,{type:rec.mimeType}));seen=shook=0;rec.start();
+    const t0=performance.now(),tick=()=>{if(me!==run)return;const p=Math.min(1,(performance.now()-t0)/1000/len());bar.style.width=p*100+'%';svg().style.transform=drift(c.move,p);p<1?requestAnimationFrame(tick):rec.stop()};tick()};
+  const review=b=>{blob=b;$('.guide').hidden=ar.hidden=true;bar.style.width='0';v.srcObject=null;v.src=URL.createObjectURL(b);v.loop=true;v.play().catch(()=>{});if(seen&&shook/seen>.3)toast(cut().move==='fix'?'少し揺れました。立てかけて撮り直すと、きれいになります':'少し速かったです。ゆっくり動かすと、見やすくなります');seen=0;
+    const more=ord.filter(i=>i!==k&&!clipOf(w,i));bot.innerHTML=`<button class="ghost" id="r">撮り直す</button><button class="primary lime" id="ok">${more.length?'次の画へ':'編集へ進む'}</button>`;$('#r').onclick=ready;$('#ok').onclick=async e=>{e.target.disabled=true;w.takes[k]=await saveClip(blob,{art:cut().art,what:cut().do});save();if(dead)return;if(!more.length)return go('edit');k=ord.slice(ord.indexOf(k)+1).find(i=>more.includes(i))??more[0];document.querySelector('.toast')?.remove();ready()}};
+  face();watch();await asked;await open();if(!dead)ready()};
+
+// ---- つないで1本の動画にする ----
+const STYLES=['白い文字','黒い帯','黄色い文字'],FW=720,FH=1280;
+// 1 行に入らなければ、空白（店の名前の前）で分け、まだ長い所は語の切れ目で、行の長さがそろうように分ける
+const wrap=(x,t,w)=>x.measureText(t).width<=w?[t]:t.split(' ').flatMap(s=>{const all=x.measureText(s).width,lim=all<=w?w:Math.min(w,all/Math.ceil(all/w)*1.18),out=[''];for(const g of new Intl.Segmenter('ja',{granularity:'word'}).segment(s)){const n=out.length-1;if(out[n]&&x.measureText(out[n]+g.segment).width>lim&&!/^[、。」）！？ー]/.test(g.segment))out.push(g.segment);else out[n]+=g.segment}return out});
+const words=(x,t,style,top=.2,size=56)=>{if(!t)return;x.font=`800 ${size}px ${getComputedStyle(document.body).fontFamily}`;x.textAlign='center';x.lineJoin='round';const h=size*1.4;wrap(x,t,FW*.84).forEach((l,n)=>{const y=FH*top+n*h;if(style===1){const w=x.measureText(l).width+44;x.fillStyle='rgba(0,0,0,.78)';x.beginPath();x.roundRect(FW/2-w/2,y-size*.98,w,h,10);x.fill()}else{x.lineWidth=12;x.strokeStyle='rgba(0,0,0,.85)';x.strokeText(l,FW/2,y)}x.fillStyle=style===2?'#FFE14A':'#fff';x.fillText(l,FW/2,y)})};
+const load=async(c,k)=>{if(k){const v=document.createElement('video');v.muted=v.playsInline=true;v.preload='auto';v.src=k.url;await new Promise(ok=>{v.onloadeddata=v.onerror=ok;setTimeout(ok,5000)});if(v.videoWidth)return v}
+  const m=new Image();m.src='data:image/svg+xml,'+encodeURIComponent(line(c).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1280" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" '));await m.decode().catch(()=>{});return m};
+const paint=(x,s,z=1)=>{x.fillStyle='#141414';x.fillRect(0,0,FW,FH);const w=s.videoWidth||FW,h=s.videoHeight||FH,r=Math.max(FW/w,FH/h)*z;x.drawImage(s,(FW-w*r)/2,(FH-h*r)/2,w*r,h*r)};
+const seek=(v,t)=>new Promise(ok=>{v.onseeked=ok;v.currentTime=t;setTimeout(ok,1500)});
+const make=async w=>{const b=$('#ok'),cs=w.sheet.cuts,cv=document.createElement('canvas');if(!mime()||!cv.captureStream)return toast('このブラウザでは動画にできません。Safari か Chrome で開いてください');
+  cv.width=FW;cv.height=FH;const x=cv.getContext('2d');b.disabled=true;b.textContent='用意しています';let on=true;stop();stop=()=>{on=false};const src=[];for(const[i,c]of cs.entries())src.push(await load(c,clipOf(w,i)));if(!on)return;paint(x,src[0]);
+  const ch=[],rec=new MediaRecorder(cv.captureStream(30),{mimeType:mime(),videoBitsPerSecond:10e6});rec.ondataavailable=e=>e.data.size&&ch.push(e.data);const done=new Promise(ok=>rec.onstop=ok),all=cs.reduce((a,c)=>a+c.sec,0);let past=0;
+  for(const[i,c]of cs.entries()){const s=src[i],vid=s instanceof HTMLVideoElement;if(vid){if(rec.state==='recording')rec.pause();await seek(s,Math.max(0,Math.min(c.from??.4,(isFinite(s.duration)?s.duration:c.sec+.4)-c.sec)));s.loop=true;await s.play().catch(()=>{})}if(rec.state==='inactive')rec.start();else if(rec.state==='paused')rec.resume();
+    const t0=performance.now();await new Promise(ok=>{const f=()=>{if(!on)return ok();const t=(performance.now()-t0)/1000,p=Math.min(1,t/c.sec);paint(x,s,vid&&c.move==='fix'?1+.05*p:1);words(x,c.telop,N().style);b.textContent=`作っています ${Math.round((past+Math.min(t,c.sec))/all*100)}%`;p<1?requestAnimationFrame(f):ok()};f()});if(vid)s.pause();past+=c.sec;if(!on)break}
+  rec.stop();await done;if(!on)return;const old=w.movie;w.movie=await saveClip(new Blob(ch,{type:rec.mimeType}),{video:true,what:w.plans[w.pick].title});if(old)dropClip(old);go('post')};
+// 表紙は、自分で探して来た人のために、町の名前と店の種類を入れる
+const cover=async w=>{const x=$('#cv').getContext('2d'),c=w.sheet.cuts[0],n=N().shop,s=await load(c,clipOf(w,0));if(s.videoWidth)await seek(s,c.from??.4);if(!$('#cv'))return;paint(x,s);words(x,[n.town,n.sort||n.kind].filter(Boolean).join(' '),1,.42,64);words(x,n.name,1,.51,64)};
+const keep=(b,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click()};
+const phoneShare=(b,name)=>{const f=new File([b],name,{type:b.type.split(';')[0]});if(!matchMedia('(pointer:coarse)').matches||!navigator.canShare?.({files:[f]}))return false;navigator.share({files:[f]}).catch(e=>e.name!=='AbortError'&&keep(b,name));return true};      // 共有が開けない時は、ふつうに保存する
+const give=(b,name)=>phoneShare(b,name)||keep(b,name);
+
+// ---- 本人だけ: 合言葉で、自分の Mac の Claude につなぐ ----
+const pass=()=>!HOSTED||!mac.host?'':mac.key?'<div class="box row"><span class="grow">自分の Mac の Claude につながっています</span><button class="text" id="cut">切る</button></div>':'<form id="pw" class="box col"><label for="pwi"><b>合言葉（自分の Mac の Claude につなぐ）</b></label><input type="password" id="pwi" autocomplete="current-password"><button class="ghost">つなぐ</button></form>';
+const bindPass=()=>{if($('#pw'))$('#pw').onsubmit=async e=>{e.preventDefault();const k=$('#pwi').value.trim();try{await hit(BASE+'/api/hello',null,k);localStorage.planMac=JSON.stringify({host:mac.host,key:k});location.reload()}catch(x){toast(x.net?x.message:'合言葉がちがいます')}};if($('#cut'))$('#cut').onclick=()=>{localStorage.removeItem('planMac');location.reload()}};
+
+{const back={reading:'name',thinking:'news',listing:'deck'};if(back[D.at.s])D.at.s=back[D.at.s]}
+loadClips().then(draw);
+</script>
+</body>
+</html>
