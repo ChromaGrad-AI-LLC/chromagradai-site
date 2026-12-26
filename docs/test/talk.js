@@ -13,11 +13,11 @@ c=区分|手間 1つにつき1回、3つまで。区分は ${Object.keys(KATA.CA
 f=検索で確かめた事実|どこに書いてあったか 5つまで`:'n店名 j今回の話を1文'}
 p=方向|題|目的|どんな時の人か|何をしたいか|何に困っているか|答えになる事実を1文|根拠の鍵|ほかの店では言えない訳|頭の一言|結びの言葉|どんな動画かを2文 企画ごとに1回、ちょうど5つ
 方向は ${AXIS.join(' ')} から違う物を5つ。目的は ${STAGE.join(' ')}。根拠の鍵は ${first?'w h c1 c2 c3 b e i r f1 f2':'前に聞いた事の鍵か j'}（c1は1つ目のc。2つまで、、で区切る）。頭の一言は15字まで、その人の気持ちから。結びの言葉は「〜は店名へ」の〜だけ、頭の一言の言い直し
-x=企画の番号|何をする所を映すか|絵|向き|大きさ|動かし方|秒|画面の文字 映す順に、企画ごとに、撮れる時間が5分なら3回、15分なら4回、30分なら5回。店に本当にある物と、会話に出た作業だけ。最後は看板か店の外
-絵は ${ART.join(' ')}。向きは front diag top low。大きさは far mid near。動かし方は fix が基本、広い所だけ side（横へ）up（上へ）。秒は2〜5。文字は18字まで、事実だけ。最初と最後の文字は自動で入るので空のまま | で終える
+x=企画の番号|何をする所を映すか|絵|向き|大きさ|動かし方|秒|画面の文字 映す順に、撮れる時間が5分なら3回、15分なら4回、30分なら5回。店にある物と、会話に出た作業だけ。最後は看板か店の外
+絵は ${ART.join(' ')}。向きは front diag top low。大きさは far mid near。動かし方は fix置いたまま in近づく out離れる right右へ left左へ pan右を向く up見上げる fall真上から下ろす turn回り込む。手で作業する画だけ fix、ほかは動かす。続けて同じ動きにしない。秒は3〜5。文字は18字まで、事実だけ。最初と最後の文字は自動で入るので空のまま | で終える
 値段、一番、人気、おいしい、雰囲気、おしゃれは、企画にも文字にも書かない。`;
 const HOW=`# 話し方
-・質問は1回に1つ、40字まで。相手の言葉を短く受けてから聞く。記号や箇条書きは使わない
+・質問は1回に1つ、40字まで。相手の言葉を短く受けてから聞く
 ・「こだわっている」「丁寧」「おいしい」「安い」のように、どの店でも言える答えには、1回だけ「どこを見れば分かりますか」と聞く。出なければ次へ進む`;
 const PLAN=`次に、企画を5つ、頭の一言を添えて、1つにつき1文で話す。どれも「どんな時の人の、どんな望みに、店のどの事実で答えるか」が違う物にする。1本で伝える事は1つだけ。
 「直したい所はありますか」と聞く。無ければ「できました。音声を終えて、文字でリンクと送ってください」と言う。`;
@@ -44,8 +44,7 @@ ${LINK(site,false)}`:`あなたは、お店の縦の短い動画を、店の人�
 見つからなければ、そう言って「どんなお店ですか？」と聞く。同じ名前の別の店と混ぜない。
 
 ${HOW}
-・調べて分かった事は聞かず、合っているかだけ確かめる
-・口コミは書いた人の感じ方なので、事実にしない。「〇〇とよく書かれています。裏で何をしていますか」と聞く手がかりにする
+・口コミは書いた人の感じ方なので、事実にしない。裏で何をしているかを聞く手がかりにする
 
 # 聞く事（この順）
 1 初めて来た人に、まず見せたい物。見ると何が分かるか
@@ -70,9 +69,9 @@ const parse=text=>{const m=String(text||'').replace(/&amp;/g,'&').match(/#(n=[^\
  const mi=parseInt(g('m')),care=Object.fromEntries(row('c').filter(x=>x[1]).slice(0,3).map(([k,t])=>[k in KATA.CARE?k:'その他',t])),facts=row('f').filter(x=>x[0]).slice(0,8).map(([text,source],i)=>({id:'F'+(i+1),text,source:source||'ウェブ'}));
  const cuts=row('x'),ids=new Set([...Object.keys(EV),...facts.map(f=>f.id.toLowerCase())]);
  const plans=row('p').slice(0,5).map((p,k)=>{const[axis,title,stage,state,want,trouble,reason,ev,only,hook,lead,story]=p,ending=(lead||title)+'は '+name+'へ';
-  const cs=cuts.filter(c=>parseInt(c[0])===k+1).slice(0,7).map(([,do_,art,angle,size,move,sec,telop])=>{const mv=['side','up'].includes(move)?move:'fix',an=['front','diag','top','low'].includes(angle)?angle:'diag',a=ART.includes(art)?art:'thing';
-   return{what:s(do_,24),art:a,sec:Math.max(1.5,Math.min(6,parseFloat(sec)||3)),d:{do:do_,place:mv==='fix'?PLACE[an]||SIDE:'胸の高さに、両手で持つ',angle:an,size:['far','mid','near'].includes(size)?size:'mid',move:mv,telop:s(telop,40),fact:'',why:'',burden:'軽い',reuse:a==='sign'||a==='storefront'}}}).filter(c=>c.d.do);
-  if(!title||!reason||!hook||cs.length<2)return null;cs[0].d.telop=hook;cs.at(-1).d.telop=ending;
+  const cs=cuts.filter(c=>parseInt(c[0])===k+1).slice(0,7).map(([,do_,art,angle,size,move,sec,telop])=>{const mv=['in','out','right','left','pan','up','fall','turn'].includes(move)?move:'fix',an=['front','diag','top','low'].includes(angle)?angle:'diag',a=ART.includes(art)?art:'thing';
+   return{what:s(do_,24),art:a,sec:Math.max(1.5,Math.min(6,parseFloat(sec)||3)),d:{do:do_,place:PLACE[an]||SIDE,angle:an,size:['far','mid','near'].includes(size)?size:'mid',move:mv,telop:s(telop,40),fact:'',why:'',burden:'軽い',reuse:a==='sign'||a==='storefront'}}}).filter(c=>c.d.do);
+  if(!title||!reason||!hook||cs.length<2)return null;KATA.lively(cs.map(c=>Object.assign(c.d,{art:c.art})));cs[0].d.telop=hook;cs.at(-1).d.telop=ending;
   const evidence=String(ev||'').toLowerCase().split(/[\s、,・]+/).filter(e=>ids.has(e)).map(e=>EV[e]||e.toUpperCase());
   const bad=[title,reason,hook,...cs.map(c=>c.d.telop)].filter((t,i,l)=>t&&KATA.dig(t)&&l.indexOf(t)===i).map(t=>`「${t}」は、見ても分からない言葉か、値段が入っています。撮る前に直してください`);
   if(!evidence.length)bad.push('元になる事実が、はっきりしません。お店のノートで確かめてください');if(hook.length>15)bad.push('頭の一言が長めです。15字までにすると、読み切れます');
